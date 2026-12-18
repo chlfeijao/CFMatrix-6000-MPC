@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Refuse to commit a credential: gitleaks scans the staged diff.
+# From conte-templates.
+# A false positive: add the finding's fingerprint to .gitleaksignore, or commit with --no-verify.
+set -euo pipefail
+if ! command -v gitleaks >/dev/null; then
+    echo "pre-commit: gitleaks is not installed (brew install gitleaks); commit refused." >&2
+    exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --exit-code 1

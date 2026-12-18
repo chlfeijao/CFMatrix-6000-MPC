@@ -1,0 +1,30 @@
+# A start with the RAM kept: the program it was left on
+flash_load flash.bin
+power
+wait 5000
+expect booted 1
+expect kept 1
+expect program 101
+# MIDI that chooses nothing (CC 1 under 32, a patch asked for) writes nothing to the flash, and the program is known from
+# the first moment of the next start
+expect saves 1
+sysex F0 10 06 0A 01 F7
+wait 60
+midi C0 1E
+wait 60
+midi B0 01 05
+sysex F0 10 06 04 01 07 F7
+wait 30000
+expect program 130
+expect saves 2
+midi B0 01 06
+sysex F0 10 06 04 01 03 F7
+wait 30000
+expect saves 2
+power
+wait 20
+expect program 130
+wait 300
+expect program 130
+wait 6000
+expect program 130

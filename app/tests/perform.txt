@@ -1,0 +1,86 @@
+# The arpeggiator, the sequencer, the chords and GLOBAL from the panel, on the RAM basic.txt kept
+flash_load flash.bin
+wait 6000
+expect booted 1
+tap ARP
+expect page 1
+expect arp 1
+key 9 down 100
+key 13 down 100
+wait 700
+shot arp.png
+turn SELECT 2
+turn ALGO 10
+wait 50
+expect bpm 130
+shot arp-tempo.png
+key 9 up
+key 13 up
+tap ARP
+expect arp 0
+expect page 0
+tap REC
+expect chord 1
+expect page 3
+turn K3 1
+key 9 down 100
+wait 300
+expect voices >0
+wait 1700
+shot chord.png
+key 9 up
+wait 100
+tap REC
+expect chord 0
+tap SEQ
+expect page 2
+tap PLAY
+expect seq 1
+wait 1900
+shot seq.png
+turn SELECT 4
+wait 50
+shot seq-clock.png
+tap PLAY
+expect seq 0
+tap GLO
+expect page 4
+turn SELECT 1
+turn ALGO 1
+wait 1700
+expect link 1
+shot global.png
+tap SAVE
+wait 50
+shot saved.png
+tap HOME
+expect page 0
+wait 300
+# GLOBAL's BLUETOOTH: off silences the radio, SAVE keeps it through a power cycle, on brings it back
+tap GLO
+expect page 4
+turn SELECT -3
+turn SELECT 1
+turn ALGO -1
+wait 100
+expect link 0
+expect ble 2
+turn SELECT 2
+turn ALGO -1
+wait 100
+expect ble 0
+shot global-ble-off.png
+tap SAVE
+wait 3000
+power
+wait 6000
+expect booted 1
+expect ble 0
+tap GLO
+turn SELECT 3
+turn ALGO 1
+wait 2000
+expect ble 2
+shot global-ble-on.png
+tap SAVE
+wait 3000

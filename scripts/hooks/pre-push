@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run scripts/verify.sh before a push.
+exec sh "$(git rev-parse --show-toplevel)/scripts/verify.sh"

@@ -1,0 +1,78 @@
+# The patch's pages (EDIT, ENV, LFO, FX), SEL, and the editor's SysEx, on the RAM basic.txt kept
+flash_load flash.bin
+power
+wait 6000
+expect booted 1
+expect program 101
+tap SEL
+wait 1200
+expect program 1
+press SEL
+turn PRESET -1
+release SEL
+wait 1200
+expect program 101
+tap EDIT
+expect page 5
+wait 100
+shot dco1.png
+spin K1 3
+wait 300
+tap EDIT
+wait 50
+shot dco2.png
+tap EDIT
+spin K1 -100
+wait 400
+expect buffer26 0
+shot vcf.png
+tap EDIT
+wait 50
+shot voice.png
+tap EDIT
+wait 50
+shot ramps.png
+tap ENV
+spin K3 -63
+spin K3 17
+wait 400
+expect buffer53 17
+shot env1.png
+tap ENV
+spin SELECT 5
+spin ALGO -63
+spin ALGO 40
+wait 400
+expect buffer64 40
+shot env2.png
+tap LFO
+spin K3 2
+wait 100
+shot lfo1.png
+tap LFO
+wait 50
+shot lfo2.png
+tap FX
+spin SELECT 9
+spin K1 -21
+spin K1 4
+spin K2 -63
+spin K2 -20
+spin K3 8
+wait 500
+expect buffer131 4
+expect buffer132 -63
+expect buffer133 9
+shot matrix.png
+tap FX
+expect page 0
+sysex F0 7D 44 4D 02 F7
+wait 100
+sysex F0 7D 44 4D 03 01 49 F7
+wait 50
+sysex F0 10 06 06 35 21 F7
+wait 300
+expect buffer53 33
+expect buffer64 40
+wait 100
+sysex_out

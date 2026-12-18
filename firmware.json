@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "matrix6000",
+  "name": "M-Vave Matrix 6000",
+  "author": "Conte Audio Lab",
+  "license": "GPL-3.0-only",
+  "tagline": "a six-voice Matrix-1000 for the FM-1 with an operating system of its own, or your Oberheim ROM",
+  "description": "A six-voice Oberheim Matrix-1000 for the FM-1: its operating system rewritten to behave as Oberheim's 1.11 does, or the player's own ROM on an emulated 6809, and six CEM3396 voices on the voltages it writes.",
+  "tags": ["synth"],
+  "install": "https://fredconte-code.github.io/matrix-6000/#install",
+  "site": "https://fredconte-code.github.io/matrix-6000/",
+  "source": "https://github.com/fredconte-code/matrix-6000",
+  "screenshot": "docs/card.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["bluetooth-midi", "usb-audio-in", "usb-audio-out", "wifi", "second-core", "velocity", "pressure", "screen-reader"]
+  },
+  "credits": "Built on fm1-base (MPL-2.0). The CEM3396 voice after MTRX-1K (GPL-3.0)."
+}

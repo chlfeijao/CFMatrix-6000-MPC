@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Conte Audio Lab
+# The tests on every push and pull request (no toolchain: the engine, the simulator, the page's modules).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sh tests/run_tests.sh

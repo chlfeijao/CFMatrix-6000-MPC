@@ -1,0 +1,11 @@
+{
+  "what": "A six-voice synth after the Oberheim Matrix-1000: its own operating system or your OS ROM, the CEM3396 voices and the modulation matrix, 100 sounds of its own, arpeggiator, sequencer, chord mode and Ableton Link. Its page edits it and loads your ROMs and patch files.",
+  "author": "Conte Audio Lab",
+  "kinds": [
+    "synth"
+  ],
+  "editor": "https://fredconte-code.github.io/matrix-6000/",
+  "image": "docs/card.png",
+  "color": "#2E8B57",
+  "sounds": "own: the 100 patches of bank 0 (app/presets/presets.tsv)"
+}

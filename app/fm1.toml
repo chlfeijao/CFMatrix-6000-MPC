@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Conte Audio Lab
+# M-Vave Matrix 6000 for the FM-1: fm1-base's build settings (its tools/build.py; this directory is the app)
+name = "MATRIX6000"
+id_prefix = "FM-1_6809"          # package identity (the CPU; README.md "Names"): dev FM-1_680900, releases FM-1_6809XXYYZZ
+usb_manufacturer = "Conte Audio Lab"
+usb_product = "M-Vave Matrix 6000"
+title = "M-Vave Matrix 6000"
+# the engine at -O2 (the audio path), the panel's units at -Os
+o2 = ["engine/mx_synth.c", "engine/mx_cem.c", "engine/mx_board.c",
+      "engine/os.c", "engine/os_voice.c", "engine/os_tables.c",
+      "ui/beam.c", "ui/gfx.c", "ui/panel.c", "ui/pages.c", "ui/patch.c", "ui/splash.c", "ui/romload.c",
+      "ui/perform.c", "ui/extras.c", "ui/presets.c", "ui/presets_data.c", "ui/arp.c", "ui/seq.c", "ui/chord.c", "ui/link_clock.c"]
+os = ["ui/beam.c", "ui/gfx.c", "ui/panel.c", "ui/pages.c", "ui/patch.c", "ui/splash.c", "ui/romload.c",
+      "ui/perform.c", "ui/extras.c", "ui/presets.c", "ui/presets_data.c", "ui/arp.c", "ui/seq.c", "ui/chord.c", "ui/link_clock.c"]
+include = ["engine", "ui"]
+mmio_skip = ["engine/"]          # the 6809's own addresses (its 64 KiB map), not the FM-1's
+words = "words.tsv"
+ble = true                       # Bluetooth MIDI in and out
+ble_stack = "own"                # fm1-base's own stack
+wifi = true                      # Wi-Fi on fm1-base's own stack, beside Bluetooth: for Ableton Link (GLOBAL's LINK)
+wifi_stack = "own"
+link = true                      # Ableton Link (fm1-base link/, GPL-3.0-only, as this firmware is)
+cpu2 = true                      # the second core renders voices 1-5 beside the board
+cpu2_fallback = true             # a unit whose second core misreads: one core, not restarts
+tagline = "a six-voice Matrix-1000 for the FM-1 with an operating system of its own, or your Oberheim ROM"
+licence = "GPL-3.0-only"
+credits = "Built on fm1-base (MPL-2.0). The CEM3396 voice after MTRX-1K (GPL-3.0)."
+author = "Conte Audio Lab"
+description = "A six-voice Oberheim Matrix-1000 for the FM-1: its operating system rewritten to behave as Oberheim's 1.11 does, or the player's own ROM on an emulated 6809, and six CEM3396 voices on the voltages it writes."
+tags = ["synth"]
+repo = "https://github.com/fredconte-code/matrix-6000"
+install = "https://fredconte-code.github.io/matrix-6000/#install"
+site = "https://fredconte-code.github.io/matrix-6000/"
+screenshot = "docs/card.png"    # relative to the repository root (matrix-6000)

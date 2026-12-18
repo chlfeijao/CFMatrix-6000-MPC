@@ -1,0 +1,5 @@
+# builds and the toolchain fm1-base fetches
+app/build/
+.toolchain/
+__pycache__/
+.DS_Store

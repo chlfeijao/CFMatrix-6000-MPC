@@ -1,0 +1,40 @@
+# The M-Vave Matrix 6000 firmware's words for a screen reader (fm1-reader): the text on the screen <TAB> what to say.
+# url: https://fredconte-code.github.io/matrix-6000/words/
+MATRIX 6000	matrix six thousand
+OCTAVE	octave
+PROGRAM	program
+SAVED	saved
+FREQ	filter frequency
+RES	resonance
+ENV1	envelope one to filter
+REL	release
+INIT BOOT	init boot
+NO MATRIX-1000 OS ROM	no matrix one thousand O S ROM
+SYSTEM INITIALIZATION...	starting
+SYSTEM INITIALIZATION... READY	ready
+THE OS DID NOT START	the O S did not start
+PATCH	patch
+SAVE TO	save to
+TURN PRESET	turn the preset knob
+SAVE IN 0-199	to save in zero to one hundred ninety nine
+SAVING	saving
+NOT SAVED	not saved
+PRESET EXTRAS	the presets' extras
+PRESETS	the presets' extras
+EXTRAS	extras
+NOT KEPT	not kept
+ARPEGGIO	arpeggiator
+SEQUENCER	sequencer
+CHORDS	chords
+SETTINGS	settings
+DIV	division
+UPDOWN	up and down
+LATCH	latch
+VOICING	voicing
+ABLETON LINK	Ableton Link
+SEARCHING	searching
+CONNECTING	connecting
+NO NETWORK	no network
+JOIN A WI-FI NETWORK	join a Wi-Fi network
+FROM THE EDITOR PAGE	from the editor page
+BLUETOOTH	Bluetooth
