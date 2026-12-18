@@ -42,7 +42,9 @@ if [ -n "$MATRIX_DATA" ]; then
     echo "shadow: ours equal to 1.11 on 1500 patches and 8000 MIDI messages"
 fi
 if [ -n "$BASE" ]; then
-    uv run -q --project "$BASE" python "$BASE/tools/build.py" . --host >build/host-build.log 2>&1 \
+    # fm1-base's pinned Python through uv; without uv (a CI runner), python3 with Pillow installed
+    if command -v uv >/dev/null; then py="uv run -q --project $BASE python"; else py=python3; fi
+    $py "$BASE/tools/build.py" . --host >build/host-build.log 2>&1 \
         || { tail -20 build/host-build.log; exit 1; }
     mkdir -p build/test-out
     cd build/test-out
