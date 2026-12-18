@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copyright (c) 2026 Conte Audio Lab
-# The FM-1's freestanding compile, the panel's tests and the page's parameter table. With BASE set to fm1-base, also the
+# The FM-1's freestanding compile, the panel's tests, the presets' tuning and the page's parameter table. With BASE set to fm1-base, also the
 # host simulator: the scripts in tests/ and the 200 presets read back from the OS (tests/check_banks.py). With MATRIX_DATA
 # set to the material folder, our own OS against Oberheim's 1.11 (the developer's ROM on the emulated board): its tables
 # (tools/gen_os_tables.py), every step of the voices (tests/shadow.c), every MIDI byte's result (tests/shadow_midi.c)
@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 tests/check_device.sh
 python3 tests/check_params.py
 python3 tools/gen_presets.py --check
+python3 tests/check_tuning.py
 node tests/wifi.mjs
 node tests/protocol.mjs
 node tests/extras.mjs
