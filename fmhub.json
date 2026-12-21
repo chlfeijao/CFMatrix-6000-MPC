@@ -7,5 +7,5 @@
   "editor": "https://fredconte-code.github.io/matrix-6000/",
   "image": "docs/card.png",
   "color": "#2E8B57",
-  "sounds": "own: the 100 patches of bank 0 (app/presets/presets.tsv)"
+  "sounds": "own: the 100 patches of bank 0 are written for this firmware (app/presets/presets.tsv), and its operating system is its own, rewritten to behave as Oberheim's 1.11 does. No Oberheim ROM or patch is shipped; the player can load their own 1.11 OS ROM and patch ROM from the page"
 }
