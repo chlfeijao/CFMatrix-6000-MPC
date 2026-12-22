@@ -4,11 +4,15 @@ A six-voice synthesizer for the M-VAVE FM-1, after the Oberheim Matrix-1000, Mat
 (GPL-3.0), by Conte Audio Lab.
 
 <p align="center">
+  <a href="https://youtu.be/lFaIPh1DFf0"><img src="https://img.youtube.com/vi/lFaIPh1DFf0/maxresdefault.jpg" width="640" alt="Watch the Matrix 6000 film on YouTube"></a>
+</p>
+
+<p align="center">
   <img src="docs/card.png" width="240" alt="The Matrix 6000's start screen on the FM-1">
   <img src="docs/screen.png" width="240" alt="The main screen with a patch">
 </p>
 <p align="center">
-  <img src="docs/editor.png" width="720" alt="The Matrix 6000's editor page">
+  <a href="https://fredconte-code.github.io/matrix-6000/"><img src="docs/editor.png" width="720" alt="Open the Matrix 6000's editor page"></a>
 </p>
 
 - **The voice**: two DCOs, a 4-pole filter and a VCA per voice as the CEM3396 does them, three envelopes, two LFOs,
@@ -21,7 +25,8 @@ A six-voice synthesizer for the M-VAVE FM-1, after the Oberheim Matrix-1000, Mat
 - **Made to play**: an arpeggiator, a Euclidean sequencer, chord mode, MIDI over USB and Bluetooth, the originals'
   SysEx.
 - **Ableton Link over Wi-Fi**: the arpeggiator and the sequencer on the session's tempo and beat.
-- **A page for it**: the panel as an editor that follows the FM-1, the banks, the ROM loader and the Wi-Fi network.
+- **A page for it**, <https://fredconte-code.github.io/matrix-6000/>: the panel as an editor that follows the FM-1, the banks, the
+  ROM loader and the Wi-Fi network. Open it in Chrome or Edge, with the FM-1 on USB.
 
 The [owner's manual](app/MANUAL.md) has every page and button.
 
