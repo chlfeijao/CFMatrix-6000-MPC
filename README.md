@@ -72,6 +72,14 @@ The toolchain is JieLi's (Linux x86-64; on macOS it runs in Docker). Releases ar
 `vX.Y.Z` tag (`.github/workflows/release.yml`); the page deploys from `app/web` on every push to `main`.
 [app/README.md](app/README.md) has the layout and the tests.
 
+## Credits
+
+- The CEM3396 voice and the CV network come from the Matrix-1000 emulation of
+  [Retromulator](https://github.com/reales/retromulator), by discoDSP, by way of
+  [MTRX-1K](https://github.com/gprmusicproject/mtrx-1k), by GPR Music Project (both GPL-3.0).
+- [fm1-base](https://github.com/charlesvestal/fm1-base), by Charles Vestal and contributors, and
+  [felucca-bsp](https://github.com/hugelton/felucca-bsp), by Leo Kuroshita, run it on the FM-1.
+
 ## Licence
 
 GPL-3.0-only ([LICENSE](LICENSE)), by Conte Audio Lab, built on fm1-base (MPL-2.0).

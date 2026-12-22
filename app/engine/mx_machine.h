@@ -14,7 +14,7 @@
  *                the three digits ($1E00-$1F00) and the LEDs ($1F80)
  *   $2000-$3FFF  the patch ROM's 8 KiB bank;  $6000-$7FFF the RAM's 8 KiB bank;  $8000-$FFFF the OS
  *
- * The CV network follows MTRX-1K's matrixHardware.cpp (gprmusicproject, GPL-3.0): the multiplexer charges a 33 nF hold
+ * The CV network follows matrixHardware.cpp of Retromulator (discoDSP) and MTRX-1K (GPR Music Project), GPL-3.0: the multiplexer charges a 33 nF hold
  * capacitor that feeds 6.8 nF at the CEM3396's pin through 1 MOhm, FAST low reaching the pin at once; the DAC's 15
  * bits give 0 to 5 V, the bipolar range -2.5 to 2.5 V, the VCF frequency's its own span. */
 #pragma once

@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["bluetooth-midi", "usb-audio-in", "usb-audio-out", "wifi", "second-core", "velocity", "pressure", "screen-reader"]
   },
-  "credits": "Built on fm1-base (MPL-2.0). The CEM3396 voice after MTRX-1K (GPL-3.0)."
+  "credits": "Built on fm1-base (MPL-2.0). The CEM3396 voice after Retromulator by discoDSP and MTRX-1K by GPR Music Project (GPL-3.0)."
 }

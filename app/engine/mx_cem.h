@@ -1,9 +1,10 @@
-/* Copyright (c) 2026 Conte Audio Lab */
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* One Curtis CEM3396 voice, from its pin voltages: two wave converters (a timing capacitor discharged once a DCO
  * period, its ramp through the sloped shaper, saw to triangle, and the pulse comparator), sync, noise, the balance mix,
  * the 4-pole low-pass VCF with resonance and audio-rate FM from converter A, the log and linear VCAs.
  *
- * Ported to C from MTRX-1K's cem3396.cpp (gprmusicproject, GPL-3.0; this firmware is GPL-3.0 too): its converters
+ * Ported to C, 2026, by Conte Audio Lab from cem3396.cpp of Retromulator, by discoDSP (George Reales), GPL-3.0, as MTRX-1K
+ * (GPR Music Project, GPL-3.0) carries it: its converters
  * with cubic B-spline BLEP and BLAMP corrections at every discharge, corner and edge, its zero-delay-feedback ladder
  * with the input stage saturating, its VCA curves. Changes: single precision throughout (the FM-1's FPU is single),
  * libm replaced by engine/mx_math.h, the per-sample control smoothing left to the caller. */

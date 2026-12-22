@@ -1,5 +1,6 @@
-/* Copyright (c) 2026 Conte Audio Lab */
-/* One CEM3396 voice (engine/mx_cem.h), after MTRX-1K's cem3396.cpp (GPL-3.0). */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* One CEM3396 voice (engine/mx_cem.h): a C port of cem3396.cpp from Retromulator, by discoDSP (George Reales), GPL-3.0,
+ * as MTRX-1K (GPR Music Project, GPL-3.0) carries it. The port and its changes, 2026: Conte Audio Lab. */
 #include "mx_cem.h"
 
 #include "mx_math.h"

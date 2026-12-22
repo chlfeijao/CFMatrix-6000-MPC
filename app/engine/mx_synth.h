@@ -6,7 +6,7 @@
  * voices from the block's start, from the first up, while this one runs the board and then takes them from the last
  * down, until they meet: a longer board leaves more to the second core.
  *
- * Between the board and the chip, as MTRX-1K's matrixMachine.cpp (GPL-3.0) does it: a new timer count is believed
+ * Between the board and the chip, as matrixMachine.cpp of Retromulator (discoDSP) and MTRX-1K (GPR Music Project), GPL-3.0, does it: a new timer count is believed
  * once it has stayed (the OS rewrites a timer through a few counts to keep the phase), a count of 1 holds the
  * converter (the DCO's key click), and the waveshape voltage is worked back from the ramp height the OS means,
  * followed with a short lag, so the ramp has no dent at each pitch step. Wave select, sync and noise come from the

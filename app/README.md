@@ -14,7 +14,7 @@ and reference emulator, which are not published.
 | Path | What |
 |---|---|
 | `app.c`, `app.h`, `fm1.toml`, `words.tsv` | The fm1-base app: the board's glue, SysEx, the flash, the build settings |
-| `engine/` | Our OS (`os.c`, `os_voice.c`, `os_tables.c`), the 6809 core and board for the player's ROM, the CEM3396 voices (`mx_cem.c`, after MTRX-1K) and the synth on two cores |
+| `engine/` | Our OS (`os.c`, `os_voice.c`, `os_tables.c`), the 6809 core and board for the player's ROM, the CEM3396 voices (`mx_cem.c`, after Retromulator and MTRX-1K) and the synth on two cores |
 | `ui/` | The screens, the arpeggiator, the sequencer, chord mode, Ableton Link's clock, the ROM loader, the presets |
 | `presets/presets.tsv` | The presets it comes with, made into `ui/presets_data.c` by `tools/gen_presets.py` |
 | `tools/` | The patch's format (`patch.py`), the OS's tables (`gen_os_tables.py`), the presets, the page's art |
