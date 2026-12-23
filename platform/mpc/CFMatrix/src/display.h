@@ -1,0 +1,88 @@
+case 6: { static const char* const labels[] = {"OFF","PULSE","SAW","PULSE+SAW"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 18: { static const char* const labels[] = {"OFF","SOFT","MEDIUM","HARD"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 5: { static const char* const labels[] = {"OFF","BENDER","VIBRATO","BOTH"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 14: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 15: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 11: { static const char* const labels[] = {"OFF","PULSE","SAW","PULSE+SAW","NOISE","PUL+NOISE","SAW+NOISE","ALL"}; if(n>=0 && n<8){out=labels[n];return true;}break;}
+case 10: { static const char* const labels[] = {"OFF","BENDER","VIBRATO","BOTH"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 16: { static const char* const labels[] = {"OFF","PORTA","KEYBOARD","BOTH"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 17: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 22: { static const char* const labels[] = {"OFF","PORTA","KEYBOARD","BOTH"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 21: { static const char* const labels[] = {"OFF","BENDER","VIBRATO","BOTH"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 1: { static const char* const labels[] = {"REASSIGN","ROTATE","UNISON","ROB"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 26: { static const char* const labels[] = {"SPEED","TIME","EXPO","EXPO 2"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 27: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 76: { static const char* const labels[] = {"SINGLE","MULTI","EXT","EXT GATED"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 78: { static const char* const labels[] = {"SINGLE","MULTI","EXT","EXT GATED"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 69: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 42: { static const char* const labels[] = {"SINGLE","S RESET","MULTI","M RESET","EXT","E RESET","EXT M","EXT M RST"}; if(n>=0 && n<8){out=labels[n];return true;}break;}
+case 50: { static const char* const labels[] = {"NORMAL","DADR","FREE RUN","DADR FREE"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 49: { static const char* const labels[] = {"OFF","GATED","LFO 1","LFO GATED"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 51: { static const char* const labels[] = {"SINGLE","S RESET","MULTI","M RESET","EXT","E RESET","EXT M","EXT M RST"}; if(n>=0 && n<8){out=labels[n];return true;}break;}
+case 59: { static const char* const labels[] = {"NORMAL","DADR","FREE RUN","DADR FREE"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 58: { static const char* const labels[] = {"OFF","GATED","LFO 1","LFO GATED"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 60: { static const char* const labels[] = {"SINGLE","S RESET","MULTI","M RESET","EXT","E RESET","EXT M","EXT M RST"}; if(n>=0 && n<8){out=labels[n];return true;}break;}
+case 68: { static const char* const labels[] = {"NORMAL","DADR","FREE RUN","DADR FREE"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 67: { static const char* const labels[] = {"OFF","GATED","LFO 1","LFO GATED"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 31: { static const char* const labels[] = {"TRIANGLE","SAW UP","SAW DOWN","SQUARE","RANDOM","NOISE","SAMPLED"}; if(n>=0 && n<7){out=labels[n];return true;}break;}
+case 29: { static const char* const labels[] = {"FREE","SINGLE","MULTI","EXT"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 30: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 33: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 38: { static const char* const labels[] = {"TRIANGLE","SAW UP","SAW DOWN","SQUARE","RANDOM","NOISE","SAMPLED"}; if(n>=0 && n<7){out=labels[n];return true;}break;}
+case 36: { static const char* const labels[] = {"FREE","SINGLE","MULTI","EXT"}; if(n>=0 && n<4){out=labels[n];return true;}break;}
+case 37: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 40: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 97: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 99: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 100: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 102: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 103: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 105: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 106: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 108: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 109: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 111: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 112: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 114: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 115: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 117: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 118: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 120: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 121: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 123: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 124: { static const char* const labels[] = {"OFF","ENV 1","ENV 2","ENV 3","LFO 1","LFO 2","VIBRATO","RAMP 1","RAMP 2","KEYBOARD","PORTA","TRACKING","GATE","VELOCITY","REL VEL","PRESSURE","PEDAL 1","PEDAL 2","BENDER","MOD WHEEL","LEVER 3"}; if(n>=0 && n<21){out=labels[n];return true;}break;}
+case 126: { static const char* const labels[] = {"OFF","DCO1 FREQ","DCO1 PW","DCO1 SHAPE","DCO2 FREQ","DCO2 PW","DCO2 SHAPE","MIX","VCF FM","VCF FREQ","VCF RES","VCA 1","VCA 2","ENV1 DELAY","ENV1 ATT","ENV1 DECAY","ENV1 REL","ENV1 LEVEL","ENV2 DELAY","ENV2 ATT","ENV2 DECAY","ENV2 REL","ENV2 LEVEL","ENV3 DELAY","ENV3 ATT","ENV3 DECAY","ENV3 REL","ENV3 LEVEL","LFO1 SPEED","LFO1 LEVEL","LFO2 SPEED","LFO2 LEVEL","PORTA TIME"}; if(n>=0 && n<33){out=labels[n];return true;}break;}
+case 129: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 134: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 135: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 140: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 203: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 204: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 130: { static const char* const labels[] = {"UP","DOWN","UP-DOWN","ORDER","RANDOM"}; if(n>=0 && n<5){out=labels[n];return true;}break;}
+case 132: { static const char* const labels[] = {"1/4","1/8","1/8T","1/16","1/16T","1/32"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 141: { static const char* const labels[] = {"1/4","1/8","1/8T","1/16","1/16T","1/32"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 136: { static const char* const labels[] = {"MAJOR","MINOR","DORIAN","PHRYG","LYDIAN","MIXOLYD","HARM MIN","MEL MIN","PAR MAJ","PAR MIN"}; if(n>=0 && n<10){out=labels[n];return true;}break;}
+case 137: { static const char* const labels[] = {"TRIAD","7TH","9TH","11TH","ADD9","6TH","SUS2","SUS4","POWER","4THS"}; if(n>=0 && n<10){out=labels[n];return true;}break;}
+case 138: { static const char* const labels[] = {"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"}; if(n>=0 && n<12){out=labels[n];return true;}break;}
+case 139: { static const char* const labels[] = {"CLOSE","INV 1","INV 2","OPEN","BASS","AUTO"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 253: { static const char* const labels[] = {"FACTORY","MATRIX-1000","MATRIX-6 / 6R","USER","PATCH ROM"}; if(n>=0 && n<5){out=labels[n];return true;}break;}
+case 261: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 262: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 263: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 264: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 265: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 266: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 267: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 268: { static const char* const labels[] = {"REVERB","REV+FB 1","REV+FB 2"}; if(n>=0 && n<3){out=labels[n];return true;}break;}
+case 257: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 258: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 209: { static const char* const labels[] = {"OFF","ON"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 210: { static const char* const labels[] = {"DELAY","2:1","4:3","4:1","8:7","SYNC 1+1","SYNC 2+1","SYNC 3+1","SYNC 4+1","SYNC 5+1","SYNC 2+3","SYNC 2+5","SYNC 3+2","SYNC 3+3","SYNC 3+4","SYNC 3+5","SYNC 4+3","SYNC 4+5","SYNC 5+2","SYNC 5+3","SYNC 5+4","SYNC 5+5"}; if(n>=0 && n<22){out=labels[n];return true;}break;}
+case 214: { static const char* const labels[] = {"OFF","1/64","1/32","1/16","1/8","1/4","1/2","3/64","3/32","3/16","3/8","1/16 T","1/8 T","1/4 T","1/2 T","2/3 BAR","3/4 BAR","1 BAR","2 BARS","4 BARS"}; if(n>=0 && n<20){out=labels[n];return true;}break;}
+case 216: { static const char* const labels[] = {"SINE","TRI","SAW","SQUARE","S&H","S&G"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 222: { static const char* const labels[] = {"OFF","LIGHT","SOFT","MIDDLE","HARD","DIGITAL","SHAPER","RECTIFY","BIT RED","RATE RED","LOWPASS","HIGHPASS"}; if(n>=0 && n<12){out=labels[n];return true;}break;}
+case 229: { static const char* const labels[] = {"SINE","TRI","SAW","SQUARE","S&H","S&G"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 234: { static const char* const labels[] = {"1","2","3","4","5","6"}; if(n>=0 && n<6){out=labels[n];return true;}break;}
+case 242: { static const char* const labels[] = {"OCT","OCT+5TH","2 OCT","OCT+SUB","5TH"}; if(n>=0 && n<5){out=labels[n];return true;}break;}
+case 245: { static const char* const labels[] = {"LIMITED","FREE"}; if(n>=0 && n<2){out=labels[n];return true;}break;}
+case 131: { static const char* const labels[] = {"1","2","3","4"}; if(n>=0 && n<4){out=labels[n];return true;}break;}

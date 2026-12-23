@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run after building the native and ARM targets. Optional arguments are local SYX files.
+set -eu
+cd "$(dirname "$0")/.."
+T=$(mktemp -d)
+python3 tests/controls.py
+sh tests/integration.sh
+sh tests/startup.sh
+g++ -std=c++17 tests/import.cpp -o "$T/import"
+"$T/import" "$@"
+if [ -n "${OS111:-}" ]; then
+    mkdir -p "$T/ROM"
+    cp "$OS111" "$T/ROM/OS111.bin"
+    g++ -std=c++17 -O2 -pthread -DCFM_TEST_VOLUME='"."' -I../../app/engine -I../../third_party/mpc-plugin-sdk/framework tests/rom.cpp CFMatrix/build/engine-obj/native/*.o -o "$T/romtest"
+    (cd "$T"; ./romtest)
+fi
+python3 tests/effects.py
+python3 tests/smoke.py
+python3 tests/state.py
+python3 tests/resonance.py
+python3 ../../third_party/mpc-plugin-sdk/tools/validate.py --strict CFMatrix

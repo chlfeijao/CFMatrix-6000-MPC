@@ -20,6 +20,7 @@ typedef struct {
     uint8_t sloped_a, sloped_b;  /* wave select */
     uint8_t noise_b;             /* converter B's capacitor driven by the noise */
     uint8_t sync;                /* bit 0: B's falling edge discharges A; bit 1: it restarts A's timer */
+    float res_comp;
     float balance, freq, resonance, mod, log_gain, lin_gain;   /* volts */
 } mx_cem_ctl_t;
 
@@ -34,6 +35,7 @@ typedef struct {
     float hist_a[3], hist_b[3];
     float s[4];
     float damp, damp_inv;
+    float comp_low, comp_low2;
     float log_gain, lin_gain;    /* the two gain pins' own RC (1 MOhm, 1 nF) */
     float logv_at, logv;         /* the log VCA's gain for the last log_gain it was worked out at */
     float cv_k, noise_gain;

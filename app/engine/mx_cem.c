@@ -257,6 +257,7 @@ void mx_cem_reset(mx_cem_t *c)
     for (i = 0; i < 4; i++)
         c->s[i] = 0.0f;
     c->log_gain = c->lin_gain = 0.0f;
+    c->comp_low = c->comp_low2 = 0.f;
     c->logv_at = c->logv = 0.0f;              /* (the log VCA shut at 0 V) */
     c->init = 0;
 }
@@ -439,6 +440,9 @@ void mx_cem_block(mx_cem_t *c, const mx_cem_ctl_t *in, const float *noise, float
     K.fc0 = 974.0f * mx_exp2f(-in->freq * 2.0f);
     K.k = clampf(in->resonance, 0.0f, 5.0f);
     K.post = 1.0f + 0.25f * minf(K.k, 4.0f);
+    /* Restore low-frequency gain lost to ladder feedback. Keep the resonant peak out of the boost. */
+    const float g = clampf(1.45f * K.fc0 * c->inv_rate, .0001f, .55f);
+    const float extra = in->res_comp * .705f * K.k / (1.f + .25f * K.k);
     den = 0.0f;
     if (K.depth == 0.0f) {
         ladder_setup(&K.lad, clampf(K.fc0, 5.0f, c->rate * 0.45f), c->inv_rate);
@@ -529,7 +533,9 @@ void mx_cem_block(mx_cem_t *c, const mx_cem_ctl_t *in, const float *noise, float
         }
         /* the linear VCA, shut below its 0.1 V threshold (the OS leaves VCA 2 a little open on some patches) */
         lin = clampf((ln - 0.1f) * (1.0f / (4.5f - 0.1f)), 0.0f, 1.1f);
-        out[i] = y * logv * lin;
+        c->comp_low += g * (y - c->comp_low);
+        c->comp_low2 += g * (c->comp_low - c->comp_low2);
+        out[i] = (y + extra * c->comp_low2) * logv * lin;
     }
 
     c->log_gain = lg, c->lin_gain = ln, c->logv_at = logv_at, c->logv = logv;

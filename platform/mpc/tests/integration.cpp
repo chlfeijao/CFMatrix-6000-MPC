@@ -1,0 +1,82 @@
+#include <memory>
+#include "../CFMatrix/src/CFMatrix.cpp"
+#include <cassert>
+#include <fstream>
+#include <filesystem>
+#include <iostream>
+int main(int argc,char** argv){
+    assert(argc==2);
+    std::filesystem::current_path(argv[1]);
+    for(auto dir:{"Matrix-1000","Matrix-6","User","ROM"})std::filesystem::create_directory(dir);
+    std::vector<uint8_t> file{240,16,6,1,0};
+    uint8_t p[134]={};os_unpack(MX_PRESET[1],p+8);
+    int sum=0;
+    for(auto x:p){file.push_back(x&15);file.push_back(x>>4);sum+=x;}
+    file.push_back(sum&127);file.push_back(247);
+    for(auto path:{"Matrix-1000/one.SYX","Matrix-1000/two.syx","Matrix-6/Six.SYX","User/my.syx","legacy.SYX"})
+        std::ofstream(path,std::ios::binary).write((char*)file.data(),file.size());
+    std::ofstream("ROM/OS111.bin",std::ios::binary).write(std::string(32768,0).data(),32768);
+    std::vector<uint8_t> image(65536);
+    for(int k=0;k<8;k++)memcpy(&image[8192*k],MX_PRESET,8000);
+    std::ofstream("ROM/PATCH.bin",std::ios::binary).write((char*)image.data(),image.size());
+    auto ptr=std::make_unique<CFMatrix>();auto& a=*ptr;
+    float left[128],right[128];float* output[]={left,right};
+    mpc::ProcessContext ctx{};ctx.numFrames=128;ctx.outputs=output;ctx.numOutputs=2;
+    auto step=[&](int i,int v){a.set(i,v);a.process(ctx);};
+    step(253,1);assert(a.displayText(256)=="one.SYX");
+    step(255,1);assert(a.displayText(256)=="two.syx");
+    step(253,2);assert(a.displayText(256)=="Six.SYX");
+    step(253,3);assert(a.displayText(256)=="legacy.SYX");
+    step(255,0);assert(a.displayText(256)=="my.syx");
+    step(257,1);assert(a.displayText(259)=="INVALID"&&!a.getInt(257));
+    step(253,4);assert(a.getInt(256)==0);
+    step(258,1);assert(a.displayText(256)=="Matrix-1000 ROM 2");
+    step(254,1);assert(a.displayText(256)=="Matrix-1000 ROM 9");
+    step(258,0);assert(a.getInt(0)==0);
+    step(203,1);assert(a.getInt(127)==25);
+    step(127,87);step(203,0);step(203,1);assert(a.getInt(127)==87);
+    auto click=[&](int id){step(id,!a.getInt(id));};
+    auto waitFor=[&](int id,std::string part){
+        for(int i=0;i<500;i++){
+            a.process(ctx);
+            if(a.displayText(id).find(part)!=std::string::npos)return;
+            usleep(4000);
+        }
+        std::cerr<<id<<" expected "<<part<<" got "<<a.displayText(id)<<"\n";assert(false);
+    };
+    waitFor(286,"TEST SSD");
+    click(274);waitFor(286,"Matrix-1000");
+    std::filesystem::create_directories("A New/Deep");
+    memcpy(p,"MY PATCH",8);
+    sum=0;
+    for(int i=0;i<134;i++){file[5+2*i]=p[i]&15;file[6+2*i]=p[i]>>4;sum+=p[i];}
+    file[273]=sum&127;
+    for(int i=0;i<10;i++)std::ofstream("A New/Deep/Sound"+std::to_string(i)+".SyX",std::ios::binary).write((char*)file.data(),file.size());
+    std::ofstream("A New/Deep/bad.mid")<<"invalid";
+    click(285);waitFor(286,"A New");
+    click(274);waitFor(286,"Deep");
+    click(274);waitFor(286,"Sound0");
+    click(284);waitFor(286,"Sound8");
+    click(276);waitFor(294,"NO VALID");
+    click(282);waitFor(286,"Sound8");
+    click(283);waitFor(286,"Sound0");
+    click(274);waitFor(286,"MY PATCH");
+    click(274);waitFor(0,"MY PATCH");
+    assert(a.getInt(303)==1);
+    click(274);a.reset();usleep(45000);a.process(ctx);assert(a.displayText(0)=="MY PATCH");
+    a.reset();a.process(ctx);assert(a.displayText(0)=="MY PATCH");
+    click(180);assert(!a.getInt(303));
+    const int ids[]={
+#include "../CFMatrix/src/selectors.h"
+    };
+    for(int k=0;k<int(std::size(ids));k++){
+        int id=ids[k],lo=a.param(id).min,hi=a.param(id).max;
+        step(id,lo);click(304+2*k);assert(a.getInt(id)==hi);
+        for(int n=lo;n<=hi;n++){
+            click(305+2*k);assert(a.getInt(id)==n);assert(!a.displayText(id).empty());
+            if(id==131)assert(a.displayText(id)==std::to_string(n));
+        }
+    }
+    std::cout<<"PASS: SSD rescan, nested directories, pagination, invalid file, load and "<<std::size(ids)<<" inline selectors\n";
+    std::cout<<"PASS: bank selection and wrap, legacy folder, invalid OS rejected, synthetic Patch ROM and Vintage switch\n";
+}

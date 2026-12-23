@@ -755,6 +755,17 @@ static void midi_in(os_t *o, mx_machine_t *m, uint64_t now)
 }
 
 /* ------------------------------------------------------------------ the engine --- */
+static void set_voice_key(uint8_t *vb, uint8_t key, uint8_t service)
+{
+    uint8_t twice = (uint8_t)(key << 1);
+    int source = twice < 0x30 ? 0 : 2 * (twice - 0x30);
+    vb[VB_KEY] = key;
+    vb[VB_KEY2] = twice;
+    vb[VB_KEY2 + 1] = service;
+    vb[VB_KEY_SRC] = source > 255 ? 255 : (uint8_t)source;
+    vb[VB_KEY_FLAG] = service;
+}
+
 void os_turn_prepare(mx_machine_t *m)
 {
     uint8_t *turns = m->ram + TURNS, first[MX_NVOICES], order[MX_NVOICES];
@@ -770,15 +781,9 @@ void os_turn_prepare(mx_machine_t *m)
         key = vb[VB_NOTE] < KEY_LOWEST ? 0 : (uint8_t)(vb[VB_NOTE] - KEY_LOWEST);
         service = vb[VB_SERVICE];
         if (key != vb[VB_KEY]) {
-            uint8_t twice = (uint8_t)(key << 1);
-            int source = twice < 0x30 ? 0 : 2 * (twice - 0x30);
             service |= ON;
             vb[VB_SERVICE] = service;
-            vb[VB_KEY] = key;
-            vb[VB_KEY2] = twice;
-            vb[VB_KEY2 + 1] = service;
-            vb[VB_KEY_SRC] = source > 255 ? 255 : (uint8_t)source;
-            vb[VB_KEY_FLAG] = service;
+            set_voice_key(vb, key, service);
         } else if (service & 0x80) {         /* the same key again: its turn is the next */
             first[n++] = page;
             for (i = 0; i < MX_NVOICES; i++)
@@ -948,6 +953,9 @@ void os_start(os_t *o, mx_machine_t *m)
         calibrated(vb);
         memset(vb + VB_FAST, 0, VB_VEL_NOW + 2 - VB_FAST);
         vb[VB_NOTE] = 57;
+        /* Seed pitch tracking without requesting an envelope retrigger on the first turn. */
+        vb[VB_SERVICE] = 0;
+        set_voice_key(vb, vb[VB_NOTE] - KEY_LOWEST, 0);
         memset(vb + VB_ENV1, 0, VB_RAMP1 - VB_ENV1);
         vb[VB_LFO1 + 7] = vb[VB_LFO2 + 7] = RANDOM_SEED;
         m->ram[TURNS + v] = (uint8_t)(0x60 + 3 * v);

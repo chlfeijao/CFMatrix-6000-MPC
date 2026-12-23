@@ -50,6 +50,7 @@ void mx_synth_start(mx_synth_t *s)
         mx_cem_reset(&s->voice[v]);
     memset(s->dco, 0, sizeof s->dco);
     s->noise_state = 0x1234567u;
+    s->low_state = 0.f;
     s->dc_in = s->dc_out = 0.0f;
     s->cycle_acc = 0;
     s->pulse = 0;
@@ -125,6 +126,10 @@ static void controls(mx_synth_t *s, int v, mx_cem_ctl_t *c)
         uint32_t count = calibrating ? raw : track_count(t, raw);
         float rtct = mx_range_high(m, v, d) ? RTCT_HIGH : RTCT_LOW;
         float period = (float)(count ? count : 65536u) / MX_DCO_CLOCK;
+        if (s->vintage && !calibrating) {
+            static const float spread[2][6]={{.8f,-.52f,.35f,-1.f,.64f,-.27f},{-.68f,.92f,-.29f,.73f,-.82f,.14f}};
+            period *= 1.f + .001733f * s->vintage * spread[d][v];
+        }
         float ws = waveshape(s, t, pin[d ? MX_CV_WSB : MX_CV_WSA], rtct, count ? count : 65536u);
         if (d) {
             c->period_b = period;
@@ -141,6 +146,11 @@ static void controls(mx_synth_t *s, int v, mx_cem_ctl_t *c)
     c->pw_a = pin[MX_CV_PWA];
     c->pw_b = pin[MX_CV_PWB];
     c->freq = pin[MX_CV_FREQ];
+    if (s->vintage_filter && !mx_calibrating(m)) {
+        static const float spread[6] = {.8f,-.5f,1,-1,.5f,-.8f};
+        c->freq -= .0145833f * s->vintage_filter * spread[v];
+    }
+    c->res_comp = s->res_comp;
     c->log_gain = pin[MX_CV_VCA1];
     c->lin_gain = pin[MX_CV_VCA2];
     c->mod = pin[MX_CV_FM];
@@ -353,12 +363,13 @@ void mx_synth_render(mx_synth_t *s, float *out, uint32_t n)
         float y = sum - s->dc_in + s->dc_coeff * s->dc_out, x2;
         s->dc_in = sum;
         s->dc_out = y;
-        y *= OUTPUT_GAIN;                     /* a soft clip, tanh-like */
+        s->low_state += .024626f * (y - s->low_state);
+        y = (y + .85f*s->body*s->low_state) * OUTPUT_GAIN * (1.f+2.3f*s->drive);                     /* a soft clip, tanh-like */
         if (y > 3.0f)
             y = 3.0f;
         if (y < -3.0f)
             y = -3.0f;
         x2 = y * y;
-        out[i] = y * (27.0f + x2) / (27.0f + 9.0f * x2);
+        out[i] = y * (27.0f + x2) / ((27.0f + 9.0f * x2)*(1.f+.6f*s->drive));
     }
 }

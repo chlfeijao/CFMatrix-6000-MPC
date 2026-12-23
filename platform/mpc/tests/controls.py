@@ -1,0 +1,33 @@
+import json
+from pathlib import Path
+from collections import Counter
+root=Path(__file__).resolve().parents[1]/'CFMatrix'
+raw=(root/'skins/TUI.json').read_text()
+assert 'Show Overlay' not in raw and 'MenuOverlay' not in raw and 'KnobOverlay' not in raw
+tabs=json.loads(raw)['pageData']['tabs']
+ids=list(map(int,(root/'src/selectors.h').read_text().strip().split(',')))
+params=json.loads((root/'build/params.json').read_text())['params']
+types=Counter()
+used=set()
+for tab in tabs:
+    rows=tab['componentDefinition']['componentsData']
+    targets=set()
+    for row in rows:
+        x,y,w,h=map(int,row['bounds']['bounds'].split())
+        assert 0<=x<x+w<=1280 and 0<=y<y+h<=628,(tab['tabName'],row)
+        typ=row['componentData']['type']
+        types[typ]+=1
+        for ref in row['handle remapping']['map']:
+            if ref['value']=='CurrentSubTab':
+                b=row['componentData']['data']
+                assert b['numButtonsInGroup']==7 and 0<=b['buttonId']<7
+                continue
+            i=int(ref['value'].split()[1])
+            assert i in range(len(params))
+            targets.add(i)
+            used.add(i)
+    for n,i in enumerate(ids):
+        if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
+assert set(ids)<=used and set(range(274,295))<=used and set(range(1,159))<=used
+assert len(params)==434 and len(tabs)==22 and len(ids)==65
+print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)

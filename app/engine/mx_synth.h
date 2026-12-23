@@ -46,6 +46,7 @@ typedef struct {
     float out[MX_NVOICES][MX_MAX_BLOCK];
     mx_dco_track_t dco[MX_NVOICES][2];
     float cv_k_ctl, cv_k_sample, height_k;
+    float vintage, vintage_filter, res_comp, body, drive, low_state;
     uint32_t noise_state;
     float dc_in, dc_out, dc_coeff;
     uint32_t cycle_acc;
