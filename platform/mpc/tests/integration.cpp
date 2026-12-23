@@ -52,15 +52,46 @@ int main(int argc,char** argv){
     for(int i=0;i<134;i++){file[5+2*i]=p[i]&15;file[6+2*i]=p[i]>>4;sum+=p[i];}
     file[273]=sum&127;
     for(int i=0;i<10;i++)std::ofstream("A New/Deep/Sound"+std::to_string(i)+".SyX",std::ios::binary).write((char*)file.data(),file.size());
-    std::ofstream("A New/Deep/bad.mid")<<"invalid";
+    std::ofstream("A New/Deep/Zbad.mid")<<"invalid";
     click(285);waitFor(286,"A New");
     click(274);waitFor(286,"Deep");
     click(274);waitFor(286,"Sound0");
+    // Every wheel event moves one line, even for large host deltas.
+    for(int i=1;i<=9;i++){
+        step(434,i==1?127:a.getInt(434)+1);
+        waitFor(448,std::to_string(i+1)+" / 11");
+        assert(a.getInt(447)==std::min(i+1,8));
+        assert(a.displayText(286)=="Sound"+std::to_string(std::max(0,i-7))+".SyX");
+    }
+    step(434,0);waitFor(448,"9 / 11");assert(a.getInt(447)==7);
+    step(434,63);waitFor(448,"8 / 11");assert(a.getInt(447)==6);
     click(284);waitFor(286,"Sound8");
-    click(276);waitFor(294,"NO VALID");
+    click(276);waitFor(448,"NO MATRIX PATCH");
     click(282);waitFor(286,"Sound8");
     click(283);waitFor(286,"Sound0");
-    click(274);waitFor(286,"MY PATCH");
+    for(int i=0;i<9;i++)step(434,a.getInt(434)+1);
+    step(434,a.getInt(434)-1);
+    click(438);waitFor(294,"Sound8.SyX");waitFor(286,"MY PATCH");
+    step(437,63);waitFor(286,"Sound2");
+    assert(a.getInt(447)==7);
+    step(437,64);waitFor(294,"Sound8.SyX");
+    click(439);waitFor(286,"Sound2");
+    click(440);waitFor(294,"Sound8.SyX");
+    click(282);waitFor(286,"Sound2");
+    step(435,63);waitFor(286,"Sound0");
+    step(435,64);waitFor(286,"Sound8");
+    std::vector<uint8_t> midi={'M','T','h','d',0,0,0,6,0,0,0,1,0,96,'M','T','r','k',0,0,1,26,0,240,130,18};
+    midi.insert(midi.end(),file.begin()+1,file.end());midi.insert(midi.end(),{0,255,47,0});
+    std::ofstream("User/MIDI.MID",std::ios::binary).write((char*)midi.data(),midi.size());
+    step(436,4);waitFor(286,"MIDI.MID");waitFor(449,"MIDI");
+    click(438);waitFor(286,"MY PATCH");
+    step(434,a.getInt(434)-1);waitFor(448,"UP");
+    click(438);waitFor(286,"MIDI.MID");
+    click(446);waitFor(449,"INVALID");waitFor(450,"ROM");
+    click(444);waitFor(286,"Six.SYX");
+    click(445);waitFor(286,"MIDI.MID");
+    click(438);waitFor(286,"MY PATCH");
+    std::cout<<"PASS: single-step wheel, edge scrolling, direction reversal, rapid spin + Enter, page, history, shortcuts and SMF0 MID\n";
     click(274);waitFor(0,"MY PATCH");
     assert(a.getInt(303)==1);
     click(274);a.reset();usleep(45000);a.process(ctx);assert(a.displayText(0)=="MY PATCH");

@@ -6,11 +6,14 @@ T=$(mktemp -d)
 python3 tests/controls.py
 sh tests/integration.sh
 sh tests/startup.sh
+g++ -std=c++17 tests/mounts.cpp -o "$T/mounts"
+mkdir "$T/drives"
+"$T/mounts" "$T/drives"
 g++ -std=c++17 tests/import.cpp -o "$T/import"
 "$T/import" "$@"
 if [ -n "${OS111:-}" ]; then
     mkdir -p "$T/ROM"
-    cp "$OS111" "$T/ROM/OS111.bin"
+    cp "$OS111" "$T/test-image"
     g++ -std=c++17 -O2 -pthread -DCFM_TEST_VOLUME='"."' -I../../app/engine -I../../third_party/mpc-plugin-sdk/framework tests/rom.cpp CFMatrix/build/engine-obj/native/*.o -o "$T/romtest"
     (cd "$T"; ./romtest)
 fi

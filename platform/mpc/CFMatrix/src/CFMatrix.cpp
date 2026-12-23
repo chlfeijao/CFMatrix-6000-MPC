@@ -31,8 +31,12 @@ class CFMatrix:public mpc::Plugin {
     struct Bank {int source,first,end;std::string title;};
     std::vector<Bank> library;
     std::vector<int> location;
-    bool badOS=false,badBank=false;
-    banks::Bytes rom=banks::image(true,badOS),sounds=banks::image(false,badBank);
+    std::string pluginDir=mpc::detail::computePluginFolder();
+    banks::Storage media{pluginDir};
+    banks::Images images{media};
+    banks::Bytes& rom=images.os;
+    banks::Bytes& sounds=images.patch;
+    bool reopenPatch=false;
     bool original=false,romBanks=false;
     int active=0,lastSource=0,prevKey=0,nextKey=0,boot=0,settle=0;
     uint8_t sent[134]{};
@@ -148,7 +152,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=140;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=150;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -182,8 +186,26 @@ class CFMatrix:public mpc::Plugin {
     static constexpr int selectors[]={
 #include "selectors.h"
     };
-    banks::Browser browser;
-    std::atomic<unsigned char> text[9][128]{};
+    banks::Browser browser{pluginDir,media};
+    enum {Item=434,Page,Places,History,Open,Back,Forward,Quick,Highlight=447,Status=448};
+    int lastNav[13]{};
+    struct Request {int cmd,delta;};
+    Request pending[16]{};
+    int head=0,count=0;
+    void enqueue(int cmd,int delta=0){
+        if(count){
+            auto& last=pending[(head+count-1)%16];
+            if(last.cmd==cmd&&cmd==banks::Browser::Page){
+                last.delta=std::clamp(last.delta+delta,-32768,32768);return;
+            }
+        }
+        // Reserve room for the push after a rapid spin.
+        if(count<(cmd==banks::Browser::Move?15:16)){
+            pending[(head+count)%16]={cmd,delta};++count;
+        }
+    }
+    static int lineId(int row){return row<9?286+row:Status+row-9;}
+    std::atomic<unsigned char> text[19][128]{};
     bool keys[12+2*std::size(selectors)]{};
     int keyId(int k)const{return k<12?274+k:304+k-12;}
     void cacheLine(int row,const char* line){
@@ -193,7 +215,7 @@ class CFMatrix:public mpc::Plugin {
     }
     void show(int row,const char* line){
         cacheLine(row,line);
-        int id=286+row;
+        int id=lineId(row);
         put(id,(getInt(id)+1)%10000);
     }
     bool staleRequest=false;
@@ -201,8 +223,25 @@ class CFMatrix:public mpc::Plugin {
         if(browser.ready()){
             if(staleRequest){
                 // Refresh names without changing restored parameters or loading a stale patch.
-                for(int j=0;j<9;j++)cacheLine(j,browser.lines[j].c_str());
-            }else for(int j=0;j<9;j++)show(j,browser.lines[j].c_str());
+                for(int j=0;j<19;j++)cacheLine(j,browser.lines[j].c_str());
+            }else{
+                for(int j=0;j<19;j++){
+                    const char* s=browser.lines[j].c_str();
+                    int i=0;
+                    while(i<127&&s[i]&&text[j][i].load()==(unsigned char)s[i])++i;
+                    if(i<127&&(s[i]||text[j][i].load()))show(j,s);
+                }
+                put(Highlight,browser.row);
+                if(browser.refreshed){
+                    auto& fresh=browser.images;
+                    // Only install an absent system image. Never free an active board's memory.
+                    if(rom.empty())rom.swap(fresh.os);
+                    images.invalidOS=fresh.invalidOS;images.invalidPatch=fresh.invalidPatch;
+                    images.zip=fresh.zip;
+                    // Program counts are fixed for the lifetime of a VST instance.
+                    reopenPatch=sounds.empty()&&!fresh.patch.empty();
+                }
+            }
             if(browser.loaded&&!staleRequest){
                 auto& p=browser.voice;
                 for(int j=0;j<126;j++){
@@ -219,11 +258,34 @@ class CFMatrix:public mpc::Plugin {
             if(keys[k]==pressed)continue;
             keys[k]=pressed;
             if(k<12){
-                if(browser.request(k))show(8,"READING...");
+                enqueue(k);
             }else{
                 int id=selectors[(k-12)/2],n=getInt(id)+(k%2?1:-1);
                 int lo=int(param(id).min),hi=int(param(id).max);
                 put(id,n<lo?hi:n>hi?lo:n);
+            }
+        }
+        using B=banks::Browser;
+        for(int k=0;k<13;k++){
+            int id=Item+k,v=getInt(id),delta=v-lastNav[k];
+            if(!delta)continue;
+            lastNav[k]=v;
+            if(id==Item||id==Page||id==History){
+                // One item per wheel event even when the host accelerates.
+                // Never combine adjacent moves or let Enter overtake them.
+                if(id==Item)enqueue(B::Move,delta>0?1:-1);
+                else enqueue(id==Page?B::Page:B::History,delta);
+                if(v==0||v==128){lastNav[k]=64;put(id,64);}
+            }else if(id==Places)enqueue(B::Place+v);
+            else if(id==Open)enqueue(B::Enter);
+            else if(id==Back||id==Forward)enqueue(B::History,id==Back?-1:1);
+            else {put(Places,id-Quick);lastNav[2]=id-Quick;enqueue(B::Place+id-Quick);}
+        }
+        if(count&&!browser.pending()){
+            auto r=pending[head];
+            if(browser.request(r.cmd,r.delta)){
+                if(r.cmd==11)show(9,"SCANNING");
+                head=(head+1)%16;--count;
             }
         }
     }
@@ -232,8 +294,8 @@ class CFMatrix:public mpc::Plugin {
         if(original!=bool(getInt(257)&&!rom.empty())||romBanks!=bool(getInt(258)&&!sounds.empty()))startBoard();
         if(rom.empty())put(257,0);
         if(sounds.empty())put(258,0);
-        put(259,rom.empty()?(badOS?1:0):original?(boot>0?3:4):2);
-        put(260,sounds.empty()?(badBank?1:0):romBanks?4:2);
+        put(259,rom.empty()?(images.invalidOS?1:images.zip?5:0):original?(boot>0?3:4):2);
+        put(260,sounds.empty()?(reopenPatch?6:images.invalidPatch?1:images.zip?5:0):romBanks?4:2);
         int patch=getInt(0);
         if(!romBanks&&library[location[patch]].source==4){select(0);patch=0;}
         if(patch!=lastPatch){
@@ -298,7 +360,7 @@ public:
             append(MX_PRESET_NAME[n],bytes);
         }
         std::string previous;
-        banks::scan([&](int source,std::string file,int slot,const uint8_t* p){
+        banks::scan(media,[&](int source,std::string file,int slot,const uint8_t* p){
             if(patches.size()>=2100)return;
             if(previous!=file){
                 previous=file;beginBank(source,file.substr(file.find_last_of('/')+1));
@@ -340,8 +402,8 @@ public:
         for(auto& f:effects)add(f.label,f.low,f.high,f.initial);
         add("Collection",0,4,0);add("Prev Bank",0,1,0);add("Next Bank",0,1,0);
         add("Bank Name",0,2100,1);add("OS ROM",0,1,0);add("Patch ROM",0,1,0);
-        add("OS Status",0,4,rom.empty()?(badOS?1:0):2);
-        add("ROM Status",0,4,sounds.empty()?(badBank?1:0):2);
+        add("OS Status",0,6,rom.empty()?(images.invalidOS?1:0):2);
+        add("ROM Status",0,6,sounds.empty()?(images.invalidPatch?1:0):2);
         for(auto name:{"Dist On","Delay On","Reverb On","Shimmer On","Phaser On","EQ On","Boost On"})add(name,0,1,0);
         add("Reverb Mode",0,2,0);add("Reverb Send",0,127,32);add("Reverb Dry",0,127,127);
         add("Rev Predelay",0,127,5);add("Rev Feedback",0,127,35);add("Shim Send",0,127,40);
@@ -351,22 +413,33 @@ public:
         add("SSD active",0,1,0);
         for(int id:selectors)for(auto suffix:{" prev"," next"})
             add(("Choice "+std::to_string(id)+suffix).c_str(),0,1,0);
+        add("File Item",0,128,64);add("File Page",0,128,64);
+        add("File Location",0,5,0);add("File History",0,128,64);
+        for(auto key:{"Open","Back","Forward","Drives","CFMatrix","Matrix 1000","Matrix 6","User","ROM"})
+            add((std::string("Files ")+key).c_str(),0,1,0);
+        add("Selection",0,8,browser.row);
+        for(int i=9;i<19;i++)add(("File Info "+std::to_string(i)).c_str(),0,9999,0);
         refreshCurves();
         for(size_t n=0;n<patches.size();n++){
             std::vector<float> vals{float(n)};
             vals.insert(vals.end(),patches[n].begin(),patches[n].end());
             addProgram(names[n].c_str(),vals);
         }
-        for(int j=0;j<9;j++)cacheLine(j,browser.lines[j].c_str());
+        for(int j=0;j<19;j++)cacheLine(j,browser.lines[j].c_str());
         mx_synth_init(&synth,nullptr,nullptr);
         reset();
     }
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
         if(i==131)--n;
-        if(i>=286&&i<=294){
+        if(i==Places){
+            static const char* places[]={"Drives","CFMatrix","Matrix-1000","Matrix-6","User","ROM"};
+            out=places[std::clamp(n,0,5)];return true;
+        }
+        if((i>=286&&i<=294)||(i>=Status&&i<Status+10)){
+            int row=i>=Status?9+i-Status:i-286;
             out.clear();
-            for(auto& c:text[i-286]){auto ch=c.load();if(!ch)break;out+=char(ch);}
+            for(auto& c:text[row]){auto ch=c.load();if(!ch)break;out+=char(ch);}
             if(i==294&&!browser.available())out="SSD OFFLINE";
             return true;
         }
@@ -379,8 +452,8 @@ public:
             return true;
         }
         if(i==259||i==260){
-            static const char* status[]={"MISSING","INVALID","READY","BOOTING","ACTIVE"};
-            out=status[std::clamp(n,0,4)];return true;
+            static const char* status[]={"MISSING","INVALID","READY","BOOTING","ACTIVE","UNZIP","REOPEN"};
+            out=status[std::clamp(n,0,6)];return true;
         }
         if(i>=191&&i<199){
             out=n>=0&&n<int(names.size())?std::to_string(n)+"  "+names[n]:"-";return true;
@@ -404,7 +477,8 @@ public:
     }
     void prepare(double sr,int) override {step=sr>0?44100./sr:1;reset();}
     void reset() override {
-        staleRequest=browser.pending();
+        staleRequest=browser.pending();head=count=0;
+        for(int i=0;i<13;i++)lastNav[i]=getInt(Item+i);
         for(auto& slot:slots)slot.reset();
         pos=0;wet=0;
         gain=get(Level)*.01f;

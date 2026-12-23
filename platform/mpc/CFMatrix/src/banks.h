@@ -71,27 +71,92 @@ template<class Emit> void parse(const Bytes& b,Emit emit){
         }
     }
 }
+inline std::string base(const std::string& p){return p.substr(p.rfind('/')+1);}
+inline std::string parent(const std::string& p){
+    auto n=p.rfind('/');
+    return n==std::string::npos?".":n?p.substr(0,n):"/";
+}
 inline std::vector<std::string> entries(const std::string& path){
     std::vector<std::string> list;
     DIR* d=opendir(path.c_str());
     if(d){
-        while(auto* e=readdir(d)){
-            if(e->d_name[0]!='.')list.push_back(path+"/"+e->d_name);
-            if(list.size()==256)break;
-        }
+        while(auto* e=readdir(d))if(e->d_name[0]!='.')list.push_back(path+"/"+e->d_name);
         closedir(d);
     }
-    std::sort(list.begin(),list.end());return list;
+    std::sort(list.begin(),list.end(),[](const auto& a,const auto& b){
+        int n=strcasecmp(a.c_str(),b.c_str());return n?n<0:a<b;
+    });
+    return list;
 }
-inline std::vector<std::string> roots(){
-    std::vector<std::string> paths;
+inline bool directory(const std::string& path){
+    struct stat st{};
+    return !stat(path.c_str(),&st)&&S_ISDIR(st.st_mode);
+}
+inline std::string child(const std::string& root,const char* name){
+    std::string direct=root+"/"+name;
+    if(directory(direct))return direct;
+    for(auto& p:entries(root))if(!strcasecmp(base(p).c_str(),name)&&directory(p))return p;
+    return {};
+}
+inline bool soundFile(const std::string& p){
+    auto ext=strrchr(p.c_str(),'.');
+    return ext&&(!strcasecmp(ext,".syx")||!strcasecmp(ext,".mid")||!strcasecmp(ext,".midi"));
+}
+struct Storage {
+    std::vector<std::string> drives,folders;
+    void add(const std::string& path){
+        struct stat s{};
+        if(stat(path.c_str(),&s)||!S_ISDIR(s.st_mode))return;
+        for(const auto& v:drives){
+            struct stat t{};
+            if(v==path||(!stat(v.c_str(),&t)&&s.st_dev==t.st_dev&&s.st_ino==t.st_ino))return;
+        }
+        drives.push_back(path);
+        auto folder=child(path,"CFMatrix");
+        if(!folder.empty())folders.push_back(folder);
+    }
+    void mounts(const std::string& root,bool nested){
+        for(auto& p:entries(root))if(directory(p)){
+            if(nested){
+                if(!child(p,"CFMatrix").empty()){add(p);continue;}
+                for(auto& v:entries(p))add(v);
+            }else add(p);
+        }
+    }
+    explicit Storage(std::string plugin={}){
 #ifdef CFM_TEST_VOLUME
-    paths.push_back(CFM_TEST_VOLUME);
+        drives.push_back(CFM_TEST_VOLUME);
+        folders.push_back(CFM_TEST_VOLUME);
 #else
-    for(auto root:{"/media","/mnt"})for(auto drive:entries(root))paths.push_back(drive+"/CFMatrix");
+        // The host may mount the plugin volume outside /media.
+        if(!plugin.empty()&&!strcasecmp(base(parent(plugin)).c_str(),"VST2 Plugins"))
+            add(parent(parent(plugin)));
+#ifdef CFM_TEST_MOUNTS
+        std::string prefix=CFM_TEST_MOUNTS;
+#else
+        std::string prefix;
 #endif
-    return paths;
-}
+        mounts(prefix+"/media",false);
+        mounts(prefix+"/mnt",false);
+        mounts(prefix+"/run/media",true);
+        // Resolve nested mount points and escaped spaces on Linux.
+        if(auto f=fopen((prefix+"/proc/self/mounts").c_str(),"r")){
+            char line[8192],mount[4096];
+            while(fgets(line,sizeof line,f))if(sscanf(line,"%*s %4095s",mount)==1){
+                std::string p;
+                for(size_t i=0;mount[i];i++){
+                    if(mount[i]=='\\'&&strspn(mount+i+1,"01234567")>=3){
+                        p+=char((mount[i+1]-48)*64+(mount[i+2]-48)*8+mount[i+3]-48);i+=3;
+                    }else p+=mount[i];
+                }
+                if(p.rfind("/media/",0)==0||p.rfind("/mnt/",0)==0||p.rfind("/run/media/",0)==0)
+                    add(prefix+p);
+            }
+            fclose(f);
+        }
+#endif
+    }
+};
 inline unsigned crc32(const Bytes& b){
     unsigned v=~0u;
     for(auto x:b){
@@ -100,30 +165,56 @@ inline unsigned crc32(const Bytes& b){
     }
     return ~v;
 }
-inline Bytes image(bool os,bool& invalid){
-    size_t size=os?32768:65536;
-    for(auto folder:roots()){
-        auto path=folder+(os?"/ROM/OS111.bin":"/ROM/PATCH.bin");
-        struct stat st{};
-        if(lstat(path.c_str(),&st))continue;
-        invalid=true;
-        if(!S_ISREG(st.st_mode)||st.st_size!=(long)size)continue;
-        FILE* fp=fopen(path.c_str(),"rb");if(!fp)continue;
-        Bytes b(size);
-        auto n=fread(b.data(),1,size,fp);fclose(fp);
-        if(n!=size||(os&&crc32(b)!=0x0b56bf5cu))continue;
-        if(!os&&std::all_of(b.begin(),b.end(),[&](uint8_t x){return x==b.front();}))continue;
-        invalid=false;return b;
-    }
-    return {};
+enum class ImageType { Unknown,OS,Patch,InvalidOS,InvalidPatch,Zip };
+inline ImageType loadImage(const std::string& path,Bytes& b){
+    auto ext=strrchr(path.c_str(),'.');
+    if(!ext)return ImageType::Unknown;
+    if(!strcasecmp(ext,".zip"))return ImageType::Zip;
+    if(strcasecmp(ext,".bin")&&strcasecmp(ext,".rom"))return ImageType::Unknown;
+    struct stat st{};
+    if(lstat(path.c_str(),&st)||!S_ISREG(st.st_mode))return ImageType::Unknown;
+    auto name=base(path);
+    bool patch=!strcasecmp(name.c_str(),"PATCH.bin")||!strcasecmp(name.c_str(),"PATCH.rom");
+    auto invalid=patch?ImageType::InvalidPatch:ImageType::InvalidOS;
+    if(st.st_size!=(patch?65536:32768))return invalid;
+    FILE* f=fopen(path.c_str(),"rb");if(!f)return invalid;
+    b.resize(st.st_size);
+    auto n=fread(b.data(),1,b.size(),f);fclose(f);
+    if(n!=b.size())return invalid;
+    if(patch)return std::all_of(b.begin(),b.end(),[&](uint8_t x){return x==b.front();})?invalid:ImageType::Patch;
+    return crc32(b)==0x0b56bf5cu?ImageType::OS:invalid;
 }
-template<class Emit> void scan(Emit emit){
+struct Images {
+    Bytes os,patch;
+    bool invalidOS=false,invalidPatch=false,zip=false;
+    void scan(const Storage& storage){
+        os.clear();patch.clear();invalidOS=invalidPatch=zip=false;
+        Bytes b;
+        for(auto& folder:storage.folders){
+            auto dir=child(folder,"ROM");if(dir.empty())continue;
+            for(auto& file:entries(dir)){
+                switch(loadImage(file,b)){
+                case ImageType::OS:if(os.empty())os.swap(b);break;
+                case ImageType::Patch:if(patch.empty())patch.swap(b);break;
+                case ImageType::InvalidOS:invalidOS=true;break;
+                case ImageType::InvalidPatch:invalidPatch=true;break;
+                case ImageType::Zip:zip=true;break;
+                default:break;
+                }
+            }
+        }
+    }
+    explicit Images(const Storage& storage){scan(storage);}
+    Images()=default;
+};
+template<class Emit> void scan(const Storage& storage,Emit emit){
     size_t budget=8*1024*1024;
-    for(const auto& folder:roots())for(int i=0;i<4;i++){
-        const char* sub[]={"","/Matrix-1000","/Matrix-6","/User"};
-        for(auto path:entries(folder+sub[i])){
-            auto ext=strrchr(path.c_str(),'.');
-            if(!ext||(strcasecmp(ext,".syx")&&strcasecmp(ext,".mid")))continue;
+    for(const auto& folder:storage.folders)for(int i=0;i<4;i++){
+        const char* sub[]={"","Matrix-1000","Matrix-6","User"};
+        auto dir=i?child(folder,sub[i]):folder;
+        if(dir.empty())continue;
+        for(auto path:entries(dir)){
+            if(!soundFile(path))continue;
             struct stat st{};
             if(lstat(path.c_str(),&st)||!S_ISREG(st.st_mode)||st.st_size<=0||
                st.st_size>2097152||size_t(st.st_size)>budget)continue;

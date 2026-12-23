@@ -1,7 +1,7 @@
 {
   "name": "CFMatrix 6000",
   "manufacturer": "Synth Patch Vault",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "sdk-version": "1.2",
   "format": "vst2",
   "kind": "instrument",

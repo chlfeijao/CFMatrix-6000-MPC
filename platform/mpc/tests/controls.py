@@ -29,5 +29,14 @@ for tab in tabs:
     for n,i in enumerate(ids):
         if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
 assert set(ids)<=used and set(range(274,295))<=used and set(range(1,159))<=used
-assert len(params)==434 and len(tabs)==22 and len(ids)==65
+assert len(params)==458 and len(tabs)==22 and len(ids)==65
 print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)
+ssd=tabs[6]['componentDefinition']['componentsData']
+assert [r['handle remapping']['map'][0]['value'] for r in ssd if r['bounds']['acceptsHWFocus']=='Yes']==['Parameter 434']
+wheel=next(x['value'] for x in json.loads(raw)['pageData']['componentDefinitions']['localComponentDefinitions'] if x['key']=='cfWheel')
+assert wheel['disableCoarseDataWheel']
+assert any(a['onAction']=='Enter Pressed' and a['handler']=='Toggle Switch' and a['handleName']=='Parameter 438' for a in wheel['actions'])
+m=json.loads((root/'skins/Q-Links.json').read_text())['Screen Mode Q-Links']['map'][6]
+assert m['SubTab']==7 and m['Bank Direction']=='RowTopDown'
+assert [m['Q-Links']['Q-Link '+str(i)] for i in range(13,17)]==[434,435,436,437]
+print('PASS: SSD focus, fine wheel, Enter action and four Screen Q-Links')

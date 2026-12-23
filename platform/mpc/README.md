@@ -1,6 +1,6 @@
-# CFMatrix 6000 Heritage · 0.1.4 alfa · reconstrução
+# CFMatrix 6000 Heritage · 0.1.5 alfa
 
-Navegador SSD e controles na própria página. A correção da nota involuntária na abertura continua ativa. Esta reconstrução usa o código original, os arquivos gráficos da versão 0.1.3 e as mudanças documentadas no histórico. Os coeficientes de BODY, DRIVE, VINTAGE e RES COMP foram reconstituídos. O áudio e os binários podem diferir da primeira compilação da 0.1.4.
+A versão 0.1.5 traz navegação pelo rotary com ENTER, quatro Q-Links, atalhos, histórico e busca de bancos e ROMs na raiz do SSD. Mantém o motor e os efeitos da versão 0.1.4 reconstruída.
 
 Instrumento externo para testes no AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
@@ -42,16 +42,24 @@ A entrada do rack é mono. Os efeitos produzem dois canais. O processamento trab
 
 ### Abrir bancos diretamente
 
-1. Em PATCHES, toque em FILES → BROWSE SSD / USB. Também é possível chegar a SSD pela sétima subaba do primeiro grupo.
-2. Toque na unidade e nas pastas marcadas com [+]. Use UP para subir, PREV e NEXT para mudar de página. RESCAN atualiza o nível atual. Para procurar uma nova unidade, volte à lista de unidades e use RESCAN.
-3. Abra um banco .SYX, .MID ou .MIDI de até 2 MiB e toque no timbre. O nome aparece no visor. A lista mostra oito linhas por página. Aguarde a leitura antes do próximo toque.
-4. O navegador carrega o timbre no editor. O número do banco anterior permanece no painel. Para escolher outro timbre do arquivo, use a lista SSD. Salve o projeto para guardar as edições.
+1. Em PATCHES, toque em **FILES** para abrir o navegador SSD. Toque em **ITEM** para dar foco ao rotary. Em modo **Screen**, use o primeiro banco de Q-Links.
+2. Gire o rotary para selecionar uma linha. A seleção azul rola uma linha por vez na borda da lista. Gire acima do primeiro item para selecionar **UP**. Pressione o rotary para confirmar com **ENTER**. O botão **OPEN** tem a mesma função.
+3. Abra a unidade, a pasta e o banco. Selecione o timbre e confirme para carregá-lo no editor. Girar a roda mantém o timbre atual. Tocar diretamente em uma linha abre o item. Salve o projeto para guardar as edições. O número de programa anterior permanece no painel.
+4. Use **←** e **→** para voltar e avançar no histórico, **↑** para subir um nível e **‹** e **›** para trocar de página. **BANKS** abre as coleções. **BROWSE SSD / USB** retorna ao navegador.
+5. **RESCAN** relê as unidades, a pasta atual e as imagens de ROM. Use os atalhos laterais para ir direto às pastas. Com várias unidades, selecione primeiro a unidade desejada em **Drives**. Os atalhos dão preferência a ela quando a pasta existe.
 
-A leitura usa as unidades visíveis ao plugin em /media, /mnt e /run/media. Pastas ocultas e links simbólicos são ignorados. O navegador não baixa arquivos da internet nem copia bancos para USER. NO DRIVE indica que nenhuma unidade foi encontrada. NO VALID MATRIX PATCH indica que nenhum timbre compatível passou pela validação.
+| Q-Link | Comando | Função |
+|---|---|---|
+| 1 | ITEM | Selecionar linha, como o rotary |
+| 2 | PAGE | Mudar de página de oito itens |
+| 3 | PLACES | Abrir um dos seis atalhos |
+| 4 | HISTORY | Voltar ou avançar no histórico |
+
+O navegador lê arquivos `.SYX`, `.MID` ou `.MIDI` de até 2 MiB. Um MIDI precisa conter mensagens SysEx de timbres Matrix. **NO MATRIX PATCH** indica que o arquivo não tem timbres válidos. **NO DRIVE** indica que o plugin não encontrou unidades. Verifique se a mídia está montada na MPC e use RESCAN. A busca inclui a mídia do plugin, /media, /mnt, /run/media e os volumes montados nesses caminhos. O navegador ignora pastas ocultas e links simbólicos. Ele lê a mídia local sem copiar ou baixar arquivos.
 
 ### Coleções automáticas opcionais
 
-Na raiz da mídia, crie a estrutura abaixo. Respeite os nomes. Os arquivos ficam diretamente em cada pasta.
+Na raiz da mídia, crie a estrutura abaixo. A busca aceita variações de maiúsculas e minúsculas. Os arquivos ficam diretamente em cada pasta.
 
 ```text
 CFMatrix/
@@ -61,25 +69,26 @@ CFMatrix/
     ROM/            OS111.bin e PATCH.bin opcionais
 ```
 
-FILES → COLLECTION oferece FACTORY, MATRIX-1000, MATRIX-6 / 6R, USER e PATCH ROM. BANK muda de arquivo. PREV e NEXT percorrem páginas de oito posições do banco. Toque na linha para carregar. Os botões de banco ou página já selecionam o primeiro timbre de destino. A coleção vazia mostra EMPTY / ROM OFF e mantém o som atual.
+FILES → BANKS → COLLECTION oferece FACTORY, MATRIX-1000, MATRIX-6 / 6R, USER e PATCH ROM. BANK muda de arquivo. PREV e NEXT percorrem páginas de oito posições do banco. Toque na linha para carregar. Os botões de banco ou página já selecionam o primeiro timbre de destino. A coleção vazia mostra EMPTY / ROM OFF e mantém o som atual.
 
 Cada SYX ou MID é um banco. A pasta indica o modelo, pois os dois usam o mesmo formato de timbre. Arquivos soltos na raiz de CFMatrix aparecem em USER. Os 100 programas de FACTORY são do projeto Matrix 6000. A numeração global dos externos depende da ordem dos arquivos, por isso mantenha a mesma mídia ao reabrir projetos.
 
-A busca automática dessas coleções ocorre na criação da instância nas unidades em /media e /mnt. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar RESCAN. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 256 entradas por diretório e 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A biblioteca é de leitura. Escrita de bancos, favoritos e exportação não fazem parte desta alfa.
+A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar RESCAN. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A biblioteca é de leitura. Escrita de bancos, favoritos e exportação não fazem parte desta alfa.
 
 ## ROMs opcionais
 
 No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interruptores são independentes. Deixe ambos desligados para trabalhar somente com o motor nativo e SYX/MID. Troque de modo com as teclas soltas e o transporte parado, pois a placa emulada é reiniciada.
 
-- OS ROM usa `CFMatrix/ROM/OS111.bin`, Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. Não renomeie outra versão para tentar ativá-la. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
-- PATCH ROM usa `CFMatrix/ROM/PATCH.bin`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use FILES → COLLECTION → PATCH ROM para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
-- MISSING indica ausência, INVALID indica rejeição e READY indica arquivo disponível. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
+- OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `CFMatrix/ROM` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
+- PATCH ROM usa `CFMatrix/ROM/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use FILES → BANKS → COLLECTION → PATCH ROM para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
+- MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. O atalho ROM mostra os arquivos e seus tipos. Ligue os interruptores na subaba ROM.
+- RESCAN permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN) ou atualizar o índice de BANKS, crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
 
 ## Resultados e limites
 
 O teste de referência usa GOLDWALL, nota MIDI 36, velocidade 95, corte 120, FM, pressão, acompanhamento de teclado e ENV 1 do VCF zerados. Em ressonâncias 0 e 48, a queda medida passou de 6,78 para 0,01 dB RMS com RES COMP. No valor 63 houve aumento de 0,32 dB. Não há comparação calibrada com o instrumento físico.
 
-O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. A prova de navegação usa um volume simulado.
+O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. Confira a sensibilidade do rotary e o push no teclado físico.
 
 ## Compilação a partir da raiz do código
 
