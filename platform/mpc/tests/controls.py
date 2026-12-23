@@ -45,3 +45,11 @@ assert not touch['ignoreMousePresses'] and not touch['componentsData']
 assert [(a['onAction'],a['handler'],a['handleName']) for a in touch['actions']]==[('Mouse Down','Toggle Switch','Data')]
 assert {int(r['handle remapping']['map'][0]['value'].split()[1]) for r in ssd if r['componentData']['type']=='cfTap'}==set(range(274,286))|set(range(438,447))|set(range(458,464))
 print('PASS: 28 explicit SSD touch actions')
+buttons={int(c['handle remapping']['map'][0]['value'].split()[1]):tuple(map(int,c['bounds']['bounds'].split())) for c in ssd if c['componentData']['type']=='cfTap'}
+for up,down in [(458,459),(283,284)]:
+    x,y,w,h=buttons[up]
+    assert buttons[down][0]==x and buttons[down][1]>=y+h
+assert buttons[458][0]<buttons[283][0]
+assert [p['name'] for p in params[434:438]]==['Scroll 1x','Scroll 1.5x','Scroll 2x','Scroll 3x']
+assert all(p['min']==0 and p['max']==512 for p in params[434:438])
+print('PASS: vertical ROW/PAGE pairs and four scroll rates')

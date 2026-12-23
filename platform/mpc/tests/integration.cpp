@@ -71,15 +71,32 @@ int main(int argc,char** argv){
     click(285);waitFor(286,"A New");
     click(274);waitFor(448,"TAP AGAIN");click(274);waitFor(286,"Deep");
     click(274);waitFor(448,"TAP AGAIN");click(274);waitFor(286,"Sound0");
+    // Fractions previously lost to rounding, repeated values and multiple
+    // writes inside a single audio block.
+    a.setNormalised(434,.5001f);waitFor(448,"2 / 11");
+    a.setNormalised(434,.5001f);
+    a.setNormalised(434,.5002f);a.setNormalised(434,.5003f);
+    waitFor(448,"4 / 11");
+    for(int i=0;i<3;i++)step(434,255-i);
+    waitFor(448,"1 / 11");
+    step(435,257);waitFor(448,"2 / 11");
+    step(435,258);waitFor(448,"4 / 11");
+    step(436,257);waitFor(448,"6 / 11");
+    step(437,257);waitFor(448,"9 / 11");
+    step(437,256);waitFor(448,"6 / 11");
+    step(436,256);waitFor(448,"4 / 11");
+    step(435,257);waitFor(448,"2 / 11");
+    step(435,256);waitFor(448,"1 / 11");
+    std::cout<<"PASS: sub-step rotary events, host echo, grouped writes and 1x/1.5x/2x/3x in both directions\n";
     // Every wheel event moves one line, even for large host deltas.
     for(int i=1;i<=9;i++){
-        step(434,i==1?127:a.getInt(434)+1);
+        step(434,i==1?400:a.getInt(434)+1);
         waitFor(448,std::to_string(i+1)+" / 11");
         assert(a.getInt(447)==std::min(i+1,8));
         assert(a.displayText(286)=="Sound"+std::to_string(std::max(0,i-7))+".SyX");
     }
     step(434,0);waitFor(448,"9 / 11");assert(a.getInt(447)==7);
-    step(434,63);waitFor(448,"8 / 11");assert(a.getInt(447)==6);
+    step(434,255);waitFor(448,"8 / 11");assert(a.getInt(447)==6);
     click(284);waitFor(286,"Sound8");
     click(276);waitFor(448,"TAP AGAIN");click(276);waitFor(448,"NO MATRIX PATCH");
     click(282);waitFor(286,"Sound8");
@@ -87,18 +104,18 @@ int main(int argc,char** argv){
     for(int i=0;i<9;i++)step(434,a.getInt(434)+1);
     step(434,a.getInt(434)-1);
     click(438);waitFor(294,"Sound8.SyX");waitFor(286,"MY PATCH");
-    step(437,63);waitFor(286,"Sound2");
+    click(439);waitFor(286,"Sound2");
     assert(a.getInt(447)==7);
-    step(437,64);waitFor(294,"Sound8.SyX");
+    click(440);waitFor(294,"Sound8.SyX");
     click(439);waitFor(286,"Sound2");
     click(440);waitFor(294,"Sound8.SyX");
     click(282);waitFor(286,"Sound2");
-    step(435,63);waitFor(286,"Sound0");
-    step(435,64);waitFor(286,"Sound8");
+    click(283);waitFor(286,"Sound0");
+    click(284);waitFor(286,"Sound8");
     std::vector<uint8_t> midi={'M','T','h','d',0,0,0,6,0,0,0,1,0,96,'M','T','r','k',0,0,1,26,0,240,130,18};
     midi.insert(midi.end(),file.begin()+1,file.end());midi.insert(midi.end(),{0,255,47,0});
     std::ofstream("User/MIDI.MID",std::ios::binary).write((char*)midi.data(),midi.size());
-    step(436,4);waitFor(286,"MIDI.MID");waitFor(449,"MIDI");
+    click(445);waitFor(286,"MIDI.MID");waitFor(449,"MIDI");
     click(438);waitFor(286,"MY PATCH");
     step(434,a.getInt(434)-1);waitFor(448,"UP");
     click(438);waitFor(286,"MIDI.MID");

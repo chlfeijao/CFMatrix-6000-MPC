@@ -8850,7 +8850,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1090 138 174 59"
+                                "bounds": "907 206 174 59"
                             }
                         },
                         {
@@ -8879,7 +8879,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "907 206 174 59"
+                                "bounds": "1090 138 174 59"
                             }
                         },
                         {
@@ -8979,7 +8979,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "907 347 357 47"
+                                "bounds": "907 346 205 45"
                             }
                         },
                         {
@@ -9021,7 +9021,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1080 505 120 38"
+                                "bounds": "1164 346 98 45"
                             }
                         },
                         {
@@ -9050,13 +9050,13 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "913 398 340 107"
+                                "bounds": "913 391 340 107"
                             }
                         }
                     ]
                 },
                 "qlinkBoundsData": [
-                    "913 398 340 107"
+                    "913 391 340 107"
                 ]
             },
             {

@@ -258,7 +258,7 @@ class Browser {
                 current={};back.clear();forward.clear();
             }
             read();
-        }else if(c==Move)current.cursor+=(amount>0)-(amount<0);
+        }else if(c==Move)current.cursor+=amount;
         else if(c==Enter&&list.empty()&&current.path.empty()){storage=Storage(plugin);read();}
         else if(c==Enter)open(current.cursor);
         else if(c==History)travel(amount);

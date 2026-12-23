@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 0.1.7 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 1.0.0 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -88,7 +88,7 @@ for tab in tabs:
 # File Explorer. Only the item encoder accepts hardware focus; Enter toggles
 # an independent action, so moving the wheel never loads a sound.
 tab=deepcopy(tabs[5])
-tab.update(tabName='SSD',fnKeySubIndex=6,qlinkBoundsData=['913 398 340 107'])
+tab.update(tabName='SSD',fnKeySubIndex=6,qlinkBoundsData=['913 391 340 107'])
 ch=rows(tab);template=deepcopy(ch[1]);del ch[1:]
 file='panel0_6.png'
 ch[0]['componentData']['data']['image']=file
@@ -144,14 +144,19 @@ keycap(441,'DRIVES',907,12,357,54)
 keycap(282,'BACK',907,75,357,54)
 for j,(name,up,down) in enumerate([('ROW',458,459),('PAGE',283,284)]):
  for k,id in enumerate((up,down)):
-  keycap(id,('▲   ' if not k else '▼   ')+name,907+183*k,138+68*j,174,59,'#2a3241',21)
+  keycap(id,('▲   ' if not k else '▼   ')+name,907+183*j,138+68*k,174,59,'#2a3241',21)
 keycap(438,'OPEN   ↵',907,276,357,68,'#1967b7',27)
-display('Position',448,907,347,357,47,24,True)
-d.rounded_rectangle((913,398,1253,505),8,'#222b3b')
-txt(1041,431,'SCROLL',23,blue)
-txt(1041,468,'Push to open',20)
-txt(1007,524,'PAGE',16,blue)
-display('Page counter',457,1080,505,120,38,24,True)
+display("Position",448,907,346,205,45,24,True)
+txt(1112,368,"PAGE",16,blue)
+display("Page counter",457,1164,346,98,45,24,True)
+d.rounded_rectangle((913,391,1253,490),8,"#222b3b")
+txt(1041,419,"SCROLL",23,blue)
+txt(1041,457,"Push to open",20)
+for i,v in enumerate(["1×","1.5×","2×","3×"]):
+ x=913+i*86
+ d.rounded_rectangle((x,496,x+82,546),5,"#2d384d")
+ txt(x+41,509,"Q"+str(i+1),15,blue,"mm")
+ txt(x+41,532,v,20,white,"mm")
 # Four physical controls in the first Q-Link row of Screen mode.
 dial=deepcopy(next(i for i in defs if i['key']=='cfKnob')['value'])
 dial['disableCoarseDataWheel']=True
@@ -179,7 +184,7 @@ reel.save(out/'encoder.png')
 knob['componentData']['data'].update(filmStrip='encoder.png',numFrames=129)
 dial['componentsData']=[focus,knob]
 defs.append({'key':'cfWheel','value':dial})
-controlDial=control(template,'Scroll',434,box(913,398,340,107))
+controlDial=control(template,'Scroll',434,box(913,391,340,107))
 controlDial['componentData']['type']='cfWheel'
 ch.append(controlDial)
 bg.save(out/file)

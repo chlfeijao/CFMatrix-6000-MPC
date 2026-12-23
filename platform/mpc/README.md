@@ -1,10 +1,10 @@
-# CFMatrix 6000 Heritage · 0.1.7 alfa
+# CFMatrix 6000 Heritage · 1.0.0
 
-O navegador da v0.1.7 segue o modelo do CFSample Suite 1.0.0. A lista de oito linhas fica à esquerda, com seleção azul. À direita ficam os botões de navegação e o controle SCROLL. O rodapé reúne a biblioteca e os favoritos.
+O navegador da v1.0.0 segue o modelo do CFSample Suite 1.0.0. A lista de oito linhas fica à esquerda, com seleção azul. À direita ficam os botões de navegação e o controle SCROLL. O rodapé reúne a biblioteca e os favoritos.
 
 Para testar, abra uma instância nova, toque em FILES e depois em ROM. Com a imagem descompactada em `CFMatrix/ROM/OS111.bin`, procure **OS 1.11** ao lado do arquivo. O atalho ROM também atualiza a busca. Na subaba ROM, confira **READY** e ligue OS ROM. O leitor tenta abrir OS111.bin diretamente e verifica o tamanho e o CRC antes de aceitar o arquivo.
 
-Instrumento externo para testes no AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
+Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
 ## Instalação e atualização
 
@@ -12,7 +12,7 @@ Instrumento externo para testes no AKAI MPC Key 61 com MPC OS 3.11. O pacote inc
 2. Descompacte o pacote MPC. Copie a pasta `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000` para o mesmo caminho na raiz da mídia, preservando os demais plugins. O arquivo plugin.json deve estar diretamente nessa pasta.
 3. Mescle a pasta CFMatrix do pacote com a pasta de dados da mídia. Preserve todos os seus arquivos. Não é necessário ter ROMs ou bancos externos para tocar.
 4. Em Preferences → Enhancements (Beta), habilite Enable Enhancements e External Plugin Support. Insira a mídia e procure CFMatrix 6000 em External Plugins. Se necessário, reinicie a MPC.
-5. Comece com 000 GOLDWALL. Confira a presença de VINTAGE ao lado de FILES. Para retornar à alfa anterior, feche o projeto e recoloque a pasta antiga com a MPC desligada.
+5. Comece com 000 GOLDWALL. Confira a presença de VINTAGE ao lado de FILES. Para retornar à versão anterior, feche o projeto e recoloque a pasta antiga com a MPC desligada.
 
 ## Painel e som
 
@@ -59,10 +59,12 @@ A entrada do rack é mono. Os efeitos produzem dois canais. O processamento trab
 
 | Q-Link | Comando | Função |
 |---|---|---|
-| 1 | SCROLL | Selecionar linha, como o rotary |
-| 2 | PAGE | Mudar de página de oito itens |
-| 3 | PLACES | Abrir um dos seis atalhos |
-| 4 | HISTORY | Voltar ou avançar no histórico |
+| 1 | 1× | Uma linha por passo, como o rotary |
+| 2 | 1,5× | Alterna entre uma e duas linhas |
+| 3 | 2× | Duas linhas por passo |
+| 4 | 3× | Três linhas por passo |
+
+Os quatro controles percorrem pastas, bancos e timbres nos dois sentidos. Use a coluna ROW para avançar ou voltar uma linha e PAGE para trocar de página. A seta superior sobe e a inferior desce. Os atalhos e o histórico ficam no alto da tela. A versão 1.0.0 conta as mudanças do rotary antes do arredondamento. A relação entre cada clique físico e os eventos enviados pelo MPC ainda precisa ser verificada no Key 61.
 
 O navegador lê arquivos `.SYX`, `.MID` ou `.MIDI` de até 2 MiB. Um MIDI precisa conter mensagens SysEx de timbres Matrix. **NO MATRIX PATCH** indica que o arquivo não tem timbres válidos. **NO DRIVE** indica que o plugin não encontrou unidades. Verifique se a mídia está montada na MPC e use ↻. A busca inclui a mídia do plugin, /media, /mnt, /run/media e os volumes montados nesses caminhos. O navegador ignora pastas ocultas e links simbólicos. Os arquivos de origem são abertos somente para leitura.
 
@@ -83,7 +85,7 @@ FILES → BANKS → COLLECTION oferece FACTORY, MATRIX-1000, MATRIX-6 / 6R, USER
 
 Cada SYX ou MID é um banco. A pasta indica o modelo, pois os dois usam o mesmo formato de timbre. Arquivos soltos na raiz de CFMatrix aparecem em USER. Os 100 programas de FACTORY são do projeto Matrix 6000. A numeração global dos externos depende da ordem dos arquivos, por isso mantenha a mesma mídia ao reabrir projetos.
 
-A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar ↻. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A exportação de bancos em SysEx não faz parte desta alfa.
+A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar ↻. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A exportação de bancos em SysEx não faz parte desta versão.
 
 ## ROMs opcionais
 

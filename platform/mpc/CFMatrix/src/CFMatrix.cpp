@@ -155,7 +155,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=170;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1000;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -190,15 +190,21 @@ class CFMatrix:public mpc::Plugin {
 #include "selectors.h"
     };
     banks::Browser browser{pluginDir,media};
-    enum {Item=434,Page,Places,History,Open,Back,Forward,Quick,Highlight=447,Status=448};
+    enum {Item=434,Open=438,Back,Forward,Quick,Highlight=447,Status=448};
     int lastNav[19]{};
+    // Count distinct host writes before the SDK rounds them to integers.
+    // A single accelerated event is still a single physical movement.
+    std::atomic<float> scrollValue[4]{};
+    std::atomic<int> scrollTicks[4]{};
+    bool halfStep=false;
+    static constexpr int scrollMax=512;
     struct Request {int cmd,delta;};
     Request pending[16]{};
     int head=0,count=0;
     void enqueue(int cmd,int delta=0){
         if(count){
             auto& last=pending[(head+count-1)%16];
-            if(last.cmd==cmd&&cmd==banks::Browser::Page){
+            if(last.cmd==cmd&&cmd==banks::Browser::Move&&(last.delta>0)==(delta>0)){
                 last.delta=std::clamp(last.delta+delta,-32768,32768);return;
             }
         }
@@ -232,7 +238,12 @@ class CFMatrix:public mpc::Plugin {
     void syncBrowser(){
         inputPending=false;
         staleRequest=browser.pending();head=count=0;
-        for(int i=0;i<19;i++)lastNav[i]=getInt(i<13?Item+i:458+i-13);
+        halfStep=false;
+        for(int k=0;k<4;k++){
+            scrollValue[k].store(getNormalised(Item+k));
+            scrollTicks[k].store(0);
+        }
+        for(int i=4;i<19;i++)lastNav[i]=getInt(i<13?Item+i:458+i-13);
         for(int i=0;i<12;i++)keys[i]=getBool(keyId(i));
     }
     void idleBrowser(){
@@ -303,20 +314,30 @@ class CFMatrix:public mpc::Plugin {
             }
         }
         using B=banks::Browser;
-        for(int k=0;k<13;k++){
-            int id=Item+k,v=getInt(id),delta=v-lastNav[k];
-            if(!delta)continue;
+        for(int k=0;k<4;k++){
+            int ticks=std::clamp(scrollTicks[k].exchange(0),-8192,8192);
+            if(!ticks)continue;
+            int rows=ticks;
+            if(k==1){
+                // Alternate 1 and 2. In reverse undo the last stride first.
+                int half=3*ticks+int(halfStep);
+                halfStep=(half%2)!=0;
+                rows=(half-int(halfStep))/2;
+            }else if(k>=2)rows*=k;
+            enqueue(B::Move,rows);
+            float v=getNormalised(Item+k);
+            if(v==0.f||v==1.f){
+                scrollValue[k].store(.5f);
+                put(Item+k,scrollMax/2);
+            }
+        }
+        for(int k=4;k<13;k++){
+            int id=Item+k,v=getInt(id);
+            if(v==lastNav[k])continue;
             lastNav[k]=v;
-            if(id==Item||id==Page||id==History){
-                // One item per wheel event even when the host accelerates.
-                // Never combine adjacent moves or let Enter overtake them.
-                if(id==Item)enqueue(B::Move,delta>0?1:-1);
-                else enqueue(id==Page?B::Page:B::History,delta);
-                if(v==0||v==128){lastNav[k]=64;put(id,64);}
-            }else if(id==Places)enqueue(B::Place+v);
-            else if(id==Open)enqueue(B::Enter);
+            if(id==Open)enqueue(B::Enter);
             else if(id==Back||id==Forward)enqueue(B::History,id==Back?-1:1);
-            else {put(Places,id-Quick);lastNav[2]=id-Quick;enqueue(B::Place+id-Quick);}
+            else enqueue(B::Place+id-Quick);
         }
         for(int k=0;k<6;k++){
             int v=getInt(458+k);
@@ -463,8 +484,8 @@ public:
         add("SSD active",0,1,0);
         for(int id:selectors)for(auto suffix:{" prev"," next"})
             add(("Choice "+std::to_string(id)+suffix).c_str(),0,1,0);
-        add("File Item",0,128,64);add("File Page",0,128,64);
-        add("File Location",0,5,0);add("File History",0,128,64);
+        for(auto label:{"Scroll 1x","Scroll 1.5x","Scroll 2x","Scroll 3x"})
+            add(label,0,scrollMax,scrollMax/2);
         for(auto key:{"Open","Back","Forward","Drives","CFMatrix","Matrix 1000","Matrix 6","User","ROM"})
             add((std::string("Files ")+key).c_str(),0,1,0);
         add("Selection",0,8,browser.row);
@@ -486,10 +507,6 @@ public:
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
         if(i==131)--n;
-        if(i==Places){
-            static const char* places[]={"Drives","CFMatrix","Matrix-1000","Matrix-6","User","ROM"};
-            out=places[std::clamp(n,0,5)];return true;
-        }
         if((i>=286&&i<=294)||(i>=Status&&i<Status+10)){
             int row=i>=Status?9+i-Status:i-286;
             out.clear();
@@ -519,6 +536,12 @@ public:
         return false;
     }
     void parameterChanged(int i,float v) override {
+        if(i>=Item&&i<Open){
+            int k=i-Item;
+            float raw=getNormalised(i);
+            float last=scrollValue[k].exchange(raw);
+            if(raw!=last)scrollTicks[k].fetch_add(raw>last?1:-1);
+        }
         if((i>=458&&i<=463)||(i>=274&&i<=285)||(i>=Item&&i<Highlight))inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
