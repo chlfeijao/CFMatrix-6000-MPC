@@ -1,6 +1,6 @@
 # Aviso legal e termo de responsabilidade — CFMatrix 6000 Heritage
 
-**Versão 0.1.5 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
+**Versão 0.1.6 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
 
 ## 1. Arquivos proprietários
 
@@ -22,7 +22,7 @@ O projeto reúne trabalhos originais e adaptações de código aberto. Cada auto
 
 # Legal disclaimer & end-user responsibility — CFMatrix 6000 Heritage
 
-**Version 0.1.5 for MPC**
+**Version 0.1.6 for MPC**
 
 ## 1. Proprietary files
 

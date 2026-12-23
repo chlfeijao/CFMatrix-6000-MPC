@@ -9,9 +9,9 @@ int main(){
     float left[128],right[128];float* output[]={left,right};
     mpc::ProcessContext ctx{};ctx.numFrames=128;ctx.outputs=output;ctx.numOutputs=2;
     a.process(ctx);assert(a.displayText(259)=="MISSING");
-    assert(!rename("test-image","ROM/Matrix 1000 1.11.BIN"));
-    a.set(285,1);
-    for(int j=0;j<500&&a.displayText(259)!="READY";j++){a.process(ctx);usleep(4000);}
+    assert(!rename("test-image","ROM/Oberheim Matrix 1000 1.11"));
+    a.setNormalised(446,1);
+    for(int j=0;j<500&&a.displayText(259)!="READY";j++){usleep(4000);}
     assert(a.displayText(259)=="READY");
     std::cout<<"PASS: live rescan, OS 1.11 detected by contents under a nonstandard filename\n";
     a.set(257,1);a.reset();

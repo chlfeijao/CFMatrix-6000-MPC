@@ -45,7 +45,22 @@ int main(int argc,char** argv){
         std::cerr<<id<<" expected "<<part<<" got "<<a.displayText(id)<<"\n";assert(false);
     };
     waitFor(286,"TEST SSD");
-    click(274);waitFor(286,"Matrix-1000");
+    // Drive from normalized host writes only, with no intervening audio.
+    auto idleTap=[&](int id,int label,const char* target){
+        a.setNormalised(id,a.getBool(id)?0.f:1.f);
+        for(int i=0;i<500;i++){
+            if(a.displayText(label).find(target)!=std::string::npos)return;
+            usleep(4000);
+        }
+        std::cerr<<"idle "<<id<<" -> "<<a.displayText(label)<<" expected "<<target<<"\n";assert(false);
+    };
+    idleTap(274,286,"Matrix-1000");
+    idleTap(444,286,"Six.SYX");
+    idleTap(438,449,"PATCH");
+    idleTap(439,286,"Six.SYX");
+    idleTap(441,286,"TEST SSD");
+    idleTap(274,286,"Matrix-1000");
+    std::cout<<"PASS: no audio callbacks during drive, shortcut, Enter, back and repeated touch actions\n";
     std::filesystem::create_directories("A New/Deep");
     memcpy(p,"MY PATCH",8);
     sum=0;

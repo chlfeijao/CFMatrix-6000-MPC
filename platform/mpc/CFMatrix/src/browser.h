@@ -54,7 +54,7 @@ class Browser {
         if(current.path.empty()){
             for(auto& p:storage.drives)
                 list.push_back({p,p=="."?"TEST SSD":base(p),"DRIVE"});
-            if(list.empty())error="NO DRIVE";
+            if(list.empty())error="NO DRIVE / RESCAN";
             return;
         }
         if(!directory(current.path)){error="UNAVAILABLE";return;}
@@ -107,6 +107,8 @@ class Browser {
         remember(to,current);current=from.back();from.pop_back();read();
     }
     void shortcut(int place){
+        if(!place||place==5||storage.folders.empty())storage=Storage(plugin);
+        if(place==5){images.scan(storage);refreshed=true;}
         if(!place){go({});return;}
         static const char* names[]={"","","Matrix-1000","Matrix-6","User","ROM"};
         std::string choice;
@@ -169,17 +171,24 @@ class Browser {
             }
             read();
         }else if(c==Move)current.cursor+=(amount>0)-(amount<0);
+        else if(c==Enter&&list.empty()&&current.path.empty()){storage=Storage(plugin);read();}
         else if(c==Enter)open(current.cursor);
         else if(c==History)travel(amount);
         else if(c>=Place&&c<Place+6)shortcut(c-Place);
         publish();
     }
+    using Pump=void(*)(void*);
+    std::atomic<Pump> pump{nullptr};
+    void* owner=nullptr;
     static void* run(void* ptr){
         auto& b=*static_cast<Browser*>(ptr);
         while(!b.stopping.load()){
             int c=b.command.load();
             if(c>=0){b.handle(c);b.command.store(-2);}
-            else usleep(2000);
+            else {
+                if(auto fn=b.pump.load())fn(b.owner);
+                usleep(2000);
+            }
         }
         return nullptr;
     }
@@ -195,7 +204,9 @@ public:
         started=pthread_create(&thread,nullptr,run,this)==0;
     }
     bool pending()const{return command.load()!=-1;}
-    ~Browser(){if(started){stopping=true;pthread_join(thread,nullptr);}}
+    void listen(void* p,Pump f){owner=p;pump.store(f);}
+    void stop(){if(started){stopping=true;pthread_join(thread,nullptr);started=false;}}
+    ~Browser(){stop();}
     bool available()const{return started;}
     bool request(int c,int delta=0){
         if(!started||pending())return false;

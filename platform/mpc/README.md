@@ -1,6 +1,8 @@
-# CFMatrix 6000 Heritage · 0.1.5 alfa
+# CFMatrix 6000 Heritage · 0.1.6 alfa
 
-A versão 0.1.5 traz navegação pelo rotary com ENTER, quatro Q-Links, atalhos, histórico e busca de bancos e ROMs na raiz do SSD. Mantém o motor e os efeitos da versão 0.1.4 reconstruída.
+A versão 0.1.6 permite navegar sem tocar uma nota. Os 21 comandos do SSD recebem o toque diretamente. O navegador e o leitor de ROM procuram também volumes montados fora dos diretórios habituais.
+
+Para testar, abra uma instância nova, toque em FILES e depois em ROM. Com a imagem descompactada em `CFMatrix/ROM/OS111.bin`, procure **OS 1.11** ao lado do arquivo. O atalho ROM também atualiza a busca. Na subaba ROM, confira **READY** e ligue OS ROM. O leitor tenta abrir OS111.bin diretamente e verifica o tamanho e o CRC antes de aceitar o arquivo.
 
 Instrumento externo para testes no AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 

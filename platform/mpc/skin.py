@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 0.1.5 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 0.1.6 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -102,6 +102,16 @@ def keycap(id,name,x,y,w,h,fill='#323b4d',size=22):
  d.rounded_rectangle((x,y,x+w,y+h),6,fill,'#49566b',1)
  txt(x+w//2,y+h//2,name,size,white,'mm')
  push(id,x,y,w,h)
+# An explicit touch action works even when the image on a key is transparent.
+tap=deepcopy(next(i for i in defs if i['key']=='cfSwitch')['value'])
+tap['componentsData']=[]
+tap['actions']=[dict(version=1,onAction='Mouse Down',handler='Toggle Switch',handleName='Data',additionalData='')]
+defs.append({'key':'cfTap','value':tap})
+def push(id,x,y,w,h):
+ c=control(button,'Tap'+str(id),id,box(x,y,w,h))
+ c['componentData']['type']='cfTap'
+ c['componentData']['data']=dict(version=1,handleName='Data')
+ ch.append(c)
 for j,s in enumerate(['←','→','↑']):keycap([439,440,282][j],s,278+j*69,10,62,56,size=30)
 d.rounded_rectangle((490,10,978,66),6,'#10131c','#424d62')
 display('Path',294,503,10,465,56,23)

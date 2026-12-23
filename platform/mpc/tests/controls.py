@@ -40,3 +40,8 @@ m=json.loads((root/'skins/Q-Links.json').read_text())['Screen Mode Q-Links']['ma
 assert m['SubTab']==7 and m['Bank Direction']=='RowTopDown'
 assert [m['Q-Links']['Q-Link '+str(i)] for i in range(13,17)]==[434,435,436,437]
 print('PASS: SSD focus, fine wheel, Enter action and four Screen Q-Links')
+touch=next(x['value'] for x in json.loads(raw)['pageData']['componentDefinitions']['localComponentDefinitions'] if x['key']=='cfTap')
+assert not touch['ignoreMousePresses'] and not touch['componentsData']
+assert [(a['onAction'],a['handler'],a['handleName']) for a in touch['actions']]==[('Mouse Down','Toggle Switch','Data')]
+assert {int(r['handle remapping']['map'][0]['value'].split()[1]) for r in ssd if r['componentData']['type']=='cfTap'}==set(range(274,286))|set(range(438,447))
+print('PASS: 21 explicit SSD touch actions')

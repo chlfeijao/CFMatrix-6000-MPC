@@ -128,6 +128,7 @@ struct Storage {
         drives.push_back(CFM_TEST_VOLUME);
         folders.push_back(CFM_TEST_VOLUME);
 #else
+        while(plugin.size()>1&&plugin.back()=='/')plugin.pop_back();
         // The host may mount the plugin volume outside /media.
         if(!plugin.empty()&&!strcasecmp(base(parent(plugin)).c_str(),"VST2 Plugins"))
             add(parent(parent(plugin)));
@@ -136,6 +137,10 @@ struct Storage {
 #else
         std::string prefix;
 #endif
+        // A mounted disk can itself be the root. Some MPC installations
+        // expose the drive by path even when its parent cannot be listed.
+        for(auto suffix:{"/media/MPC-SSD","/media/SSD","/mnt/SSD","/media","/mnt","/run/media"})
+            if(!child(prefix+suffix,"CFMatrix").empty())add(prefix+suffix);
         mounts(prefix+"/media",false);
         mounts(prefix+"/mnt",false);
         mounts(prefix+"/run/media",true);
@@ -151,6 +156,8 @@ struct Storage {
                 }
                 if(p.rfind("/media/",0)==0||p.rfind("/mnt/",0)==0||p.rfind("/run/media/",0)==0)
                     add(prefix+p);
+                else if(p.size()>1&&p.front()=='/'&&!strncmp(line,"/dev/",5)
+                        &&!child(prefix+p,"CFMatrix").empty())add(prefix+p);
             }
             fclose(f);
         }
@@ -168,21 +175,22 @@ inline unsigned crc32(const Bytes& b){
 enum class ImageType { Unknown,OS,Patch,InvalidOS,InvalidPatch,Zip };
 inline ImageType loadImage(const std::string& path,Bytes& b){
     auto ext=strrchr(path.c_str(),'.');
-    if(!ext)return ImageType::Unknown;
+    if(!ext)ext="";
     if(!strcasecmp(ext,".zip"))return ImageType::Zip;
-    if(strcasecmp(ext,".bin")&&strcasecmp(ext,".rom"))return ImageType::Unknown;
+    bool known=!strcasecmp(ext,".bin")||!strcasecmp(ext,".rom")||!strcasecmp(ext,".eprom");
+    if(!known&&soundFile(path))return ImageType::Unknown;
     struct stat st{};
     if(lstat(path.c_str(),&st)||!S_ISREG(st.st_mode))return ImageType::Unknown;
     auto name=base(path);
     bool patch=!strcasecmp(name.c_str(),"PATCH.bin")||!strcasecmp(name.c_str(),"PATCH.rom");
     auto invalid=patch?ImageType::InvalidPatch:ImageType::InvalidOS;
-    if(st.st_size!=(patch?65536:32768))return invalid;
+    if(st.st_size!=(patch?65536:32768))return known?invalid:ImageType::Unknown;
     FILE* f=fopen(path.c_str(),"rb");if(!f)return invalid;
     b.resize(st.st_size);
     auto n=fread(b.data(),1,b.size(),f);fclose(f);
     if(n!=b.size())return invalid;
     if(patch)return std::all_of(b.begin(),b.end(),[&](uint8_t x){return x==b.front();})?invalid:ImageType::Patch;
-    return crc32(b)==0x0b56bf5cu?ImageType::OS:invalid;
+    return crc32(b)==0x0b56bf5cu?ImageType::OS:known?invalid:ImageType::Unknown;
 }
 struct Images {
     Bytes os,patch;
@@ -192,7 +200,10 @@ struct Images {
         Bytes b;
         for(auto& folder:storage.folders){
             auto dir=child(folder,"ROM");if(dir.empty())continue;
-            for(auto& file:entries(dir)){
+            // Known filenames remain usable with search-only directory permissions.
+            auto files=entries(dir);
+            files.insert(files.begin(),{dir+"/OS111.bin",dir+"/PATCH.bin"});
+            for(auto& file:files){
                 switch(loadImage(file,b)){
                 case ImageType::OS:if(os.empty())os.swap(b);break;
                 case ImageType::Patch:if(patch.empty())patch.swap(b);break;

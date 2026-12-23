@@ -732,6 +732,37 @@
                     }
                 },
                 {
+                    "key": "cfTap",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Toggle Switch",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": []
+                    }
+                },
+                {
                     "key": "cfWheel",
                     "value": {
                         "version": 2,
@@ -7414,16 +7445,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key270",
-                                "type": "Button",
+                                "name": "Tap439",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7448,16 +7474,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key271",
-                                "type": "Button",
+                                "name": "Tap440",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7482,16 +7503,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key113",
-                                "type": "Button",
+                                "name": "Tap282",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7558,16 +7574,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key116",
-                                "type": "Button",
+                                "name": "Tap285",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7668,16 +7679,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key114",
-                                "type": "Button",
+                                "name": "Tap283",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7702,16 +7708,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key115",
-                                "type": "Button",
+                                "name": "Tap284",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7736,16 +7737,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key272",
-                                "type": "Button",
+                                "name": "Tap441",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7770,16 +7766,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key273",
-                                "type": "Button",
+                                "name": "Tap442",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7804,16 +7795,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key274",
-                                "type": "Button",
+                                "name": "Tap443",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7838,16 +7824,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key275",
-                                "type": "Button",
+                                "name": "Tap444",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7872,16 +7853,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key276",
-                                "type": "Button",
+                                "name": "Tap445",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -7906,16 +7882,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key277",
-                                "type": "Button",
+                                "name": "Tap446",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8057,16 +8028,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key105",
-                                "type": "Button",
+                                "name": "Tap274",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8175,16 +8141,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key106",
-                                "type": "Button",
+                                "name": "Tap275",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8293,16 +8254,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key107",
-                                "type": "Button",
+                                "name": "Tap276",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8411,16 +8367,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key108",
-                                "type": "Button",
+                                "name": "Tap277",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8529,16 +8480,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key109",
-                                "type": "Button",
+                                "name": "Tap278",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8647,16 +8593,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key110",
-                                "type": "Button",
+                                "name": "Tap279",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8765,16 +8706,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key111",
-                                "type": "Button",
+                                "name": "Tap280",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -8883,16 +8819,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key112",
-                                "type": "Button",
+                                "name": "Tap281",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {
@@ -9117,16 +9048,11 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "Key269",
-                                "type": "Button",
+                                "name": "Tap438",
+                                "type": "cfTap",
                                 "data": {
-                                    "version": 2,
-                                    "onImage": "hit.png",
-                                    "offImage": "hit.png",
-                                    "buttonId": 1,
-                                    "numButtonsInGroup": 1,
-                                    "handleName": "Data",
-                                    "gestureBehaviour": "Instant"
+                                    "version": 1,
+                                    "handleName": "Data"
                                 }
                             },
                             "handle remapping": {

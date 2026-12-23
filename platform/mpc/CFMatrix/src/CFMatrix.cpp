@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
 #include "mpc_plugin.h"
 #include "browser.h"
 #include <array>
@@ -152,7 +155,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=150;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=160;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -216,10 +219,42 @@ class CFMatrix:public mpc::Plugin {
     void show(int row,const char* line){
         cacheLine(row,line);
         int id=lineId(row);
-        put(id,(getInt(id)+1)%10000);
+        put(id,getInt(id)<5000?9999:0);
     }
     bool staleRequest=false;
-    void browse(){
+    // The MPC may suspend process() on a silent track. The existing disk
+    // worker can dispatch touches and publish the view while audio is idle.
+    std::atomic_flag navigating=ATOMIC_FLAG_INIT;
+    std::atomic<bool> inputPending{false};
+    std::atomic<unsigned> audioBlocks{0};
+    unsigned observedBlocks=0,quietTicks=0;
+    bool idleRestore=false;
+    void syncBrowser(){
+        inputPending=false;
+        staleRequest=browser.pending();head=count=0;
+        for(int i=0;i<13;i++)lastNav[i]=getInt(Item+i);
+        for(int i=0;i<12;i++)keys[i]=getBool(keyId(i));
+    }
+    void idleBrowser(){
+        // During playback leave dispatch to process(). In particular, never
+        // mistake the host restoring an entire chunk for a burst of taps.
+        auto now=audioBlocks.load();
+        if(now!=observedBlocks){idleRestore=false;observedBlocks=now;quietTicks=0;return;}
+        if(quietTicks<12){++quietTicks;return;}
+        if(stateLoadPending_.load()&&!idleRestore){
+            if(navigating.test_and_set())return;
+            syncBrowser();
+            idleRestore=true;
+            navigating.clear();
+            return;
+        }
+        if(!inputPending.load()&&!browser.ready())return;
+        if(navigating.test_and_set())return;
+        inputPending.store(false);
+        browse(true);
+        navigating.clear();
+    }
+    void browse(bool idle=false){
         if(browser.ready()){
             if(staleRequest){
                 // Refresh names without changing restored parameters or loading a stale patch.
@@ -240,6 +275,8 @@ class CFMatrix:public mpc::Plugin {
                     images.zip=fresh.zip;
                     // Program counts are fixed for the lifetime of a VST instance.
                     reopenPatch=sounds.empty()&&!fresh.patch.empty();
+                    if(rom.empty()||!original)put(259,rom.empty()?(images.invalidOS?1:images.zip?5:0):2);
+                    if(reopenPatch)put(260,6);
                 }
             }
             if(browser.loaded&&!staleRequest){
@@ -253,7 +290,7 @@ class CFMatrix:public mpc::Plugin {
             }
             browser.release();staleRequest=false;requestDisplayUpdate();
         }
-        for(int k=0;k<int(std::size(keys));k++){
+        for(int k=0;k<(idle?12:int(std::size(keys)));k++){
             bool pressed=getBool(keyId(k));
             if(keys[k]==pressed)continue;
             keys[k]=pressed;
@@ -290,6 +327,8 @@ class CFMatrix:public mpc::Plugin {
         }
     }
     void navigation(int samples){
+        if(navigating.test_and_set())return;
+        struct Release { std::atomic_flag& flag; ~Release(){flag.clear();} } release{navigating};
         browse();
         if(original!=bool(getInt(257)&&!rom.empty())||romBanks!=bool(getInt(258)&&!sounds.empty()))startBoard();
         if(rom.empty())put(257,0);
@@ -380,7 +419,11 @@ public:
         for(int i=0;i<126;i++)
             addParam(mpc::intParam(("mx"+std::to_string(i+8)).c_str(),field[i].name,field[i].lo,field[i].hi,patches[0][i]));
         auto add=[&](const char* label,int lo,int hi,int def){
-            addParam(mpc::intParam(("c"+std::to_string(numParams())).c_str(),label,lo,hi,def));
+            int i=numParams();
+            auto id="c"+std::to_string(i);
+            if((i>=274&&i<=285)||(i>=Open&&i<Highlight))
+                addParam(mpc::boolParam(id.c_str(),label,false));
+            else addParam(mpc::intParam(id.c_str(),label,lo,hi,def));
         };
         add("Vintage",0,100,25);add("Volume",0,100,75);
         add("Arp",0,1,0);add("Arp Mode",0,4,0);add("Octaves",1,4,1);
@@ -428,7 +471,9 @@ public:
         for(int j=0;j<19;j++)cacheLine(j,browser.lines[j].c_str());
         mx_synth_init(&synth,nullptr,nullptr);
         reset();
+        browser.listen(this,[](void* p){static_cast<CFMatrix*>(p)->idleBrowser();});
     }
+    ~CFMatrix() override {browser.stop();}
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
         if(i==131)--n;
@@ -465,6 +510,7 @@ public:
         return false;
     }
     void parameterChanged(int i,float v) override {
+        if((i>=274&&i<=285)||(i>=Item&&i<Highlight))inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){
@@ -477,8 +523,8 @@ public:
     }
     void prepare(double sr,int) override {step=sr>0?44100./sr:1;reset();}
     void reset() override {
-        staleRequest=browser.pending();head=count=0;
-        for(int i=0;i<13;i++)lastNav[i]=getInt(Item+i);
+        while(navigating.test_and_set())usleep(50);
+        syncBrowser();
         for(auto& slot:slots)slot.reset();
         pos=0;wet=0;
         gain=get(Level)*.01f;
@@ -494,8 +540,10 @@ public:
         if(library[active].source!=lastSource)active=-1;
         for(int k=0;k<int(std::size(keys));k++)keys[k]=getBool(keyId(k));
         for(int k=0;k<22;k++)lastKeys[k]=getInt(169+k);
+        navigating.clear();
     }
     void process(mpc::ProcessContext& ctx) override {
+        ++audioBlocks;
         dest=&synth;
         if(boot>0)boot-=ctx.numFrames;
         if(settle>0)settle-=ctx.numFrames;

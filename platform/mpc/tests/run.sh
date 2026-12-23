@@ -16,6 +16,10 @@ if [ -n "${OS111:-}" ]; then
     cp "$OS111" "$T/test-image"
     g++ -std=c++17 -O2 -pthread -DCFM_TEST_VOLUME='"."' -I../../app/engine -I../../third_party/mpc-plugin-sdk/framework tests/rom.cpp CFMatrix/build/engine-obj/native/*.o -o "$T/romtest"
     (cd "$T"; ./romtest)
+    mkdir -p "$T/MPC-SSD/CFMatrix/ROM" "$T/MPC-SSD/CFMatrix/Matrix-1000" "$T/MPC-SSD/VST2 Plugins/Test"
+    cp "$OS111" "$T/MPC-SSD/CFMatrix/ROM/OS111.bin"
+    g++ -std=c++17 -I../../third_party/mpc-plugin-sdk/framework tests/idle_host.cpp -ldl -o "$T/idle"
+    MPC_PLUGIN_FOLDER="$T/MPC-SSD/VST2 Plugins/Test/" "$T/idle" CFMatrix/build/native/cfmatrix-6000.so
 fi
 python3 tests/effects.py
 python3 tests/smoke.py
