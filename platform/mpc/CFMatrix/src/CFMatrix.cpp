@@ -155,7 +155,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=160;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=170;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -191,7 +191,7 @@ class CFMatrix:public mpc::Plugin {
     };
     banks::Browser browser{pluginDir,media};
     enum {Item=434,Page,Places,History,Open,Back,Forward,Quick,Highlight=447,Status=448};
-    int lastNav[13]{};
+    int lastNav[19]{};
     struct Request {int cmd,delta;};
     Request pending[16]{};
     int head=0,count=0;
@@ -232,7 +232,7 @@ class CFMatrix:public mpc::Plugin {
     void syncBrowser(){
         inputPending=false;
         staleRequest=browser.pending();head=count=0;
-        for(int i=0;i<13;i++)lastNav[i]=getInt(Item+i);
+        for(int i=0;i<19;i++)lastNav[i]=getInt(i<13?Item+i:458+i-13);
         for(int i=0;i<12;i++)keys[i]=getBool(keyId(i));
     }
     void idleBrowser(){
@@ -317,6 +317,13 @@ class CFMatrix:public mpc::Plugin {
             else if(id==Open)enqueue(B::Enter);
             else if(id==Back||id==Forward)enqueue(B::History,id==Back?-1:1);
             else {put(Places,id-Quick);lastNav[2]=id-Quick;enqueue(B::Place+id-Quick);}
+        }
+        for(int k=0;k<6;k++){
+            int v=getInt(458+k);
+            if(lastNav[13+k]==v)continue;
+            lastNav[13+k]=v;
+            if(k<2)enqueue(B::Move,k?1:-1);
+            else enqueue(B::LibraryView+k-2);
         }
         if(count&&!browser.pending()){
             auto r=pending[head];
@@ -462,6 +469,8 @@ public:
             add((std::string("Files ")+key).c_str(),0,1,0);
         add("Selection",0,8,browser.row);
         for(int i=9;i<19;i++)add(("File Info "+std::to_string(i)).c_str(),0,9999,0);
+        for(auto name:{"Row Up","Row Down","Library","Import Bank","Favorites","Toggle Favorite"})
+            addParam(mpc::boolParam(("c"+std::to_string(numParams())).c_str(),name,false));
         refreshCurves();
         for(size_t n=0;n<patches.size();n++){
             std::vector<float> vals{float(n)};
@@ -510,7 +519,7 @@ public:
         return false;
     }
     void parameterChanged(int i,float v) override {
-        if((i>=274&&i<=285)||(i>=Item&&i<Highlight))inputPending.store(true);
+        if((i>=458&&i<=463)||(i>=274&&i<=285)||(i>=Item&&i<Highlight))inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){

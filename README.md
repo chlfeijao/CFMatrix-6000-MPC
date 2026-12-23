@@ -1,10 +1,10 @@
 # CFMatrix 6000 Heritage para Akai MPC
 
-**v0.1.6 alfa · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
+**v0.1.7 alfa · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
 
 Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1000. A versão para MPC adapta o **Matrix 6000 de Frederico Conte (Conte Audio Lab)** e integra os efeitos do **InfeKt-FM1 de J0KERPACK**. Funciona com 100 timbres incluídos, sem exigir ROM externa.
 
-[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v0.1.6/CFMatrix-0.1.6-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v0.1.6) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
+[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v0.1.7/CFMatrix-0.1.7-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v0.1.7) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
 
 ![Tela inicial com seleção de timbres e controles do CFMatrix 6000](docs/CFMatrix-6000-MPC.png)
 
@@ -12,9 +12,13 @@ Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1
 
 1. Faça uma cópia dos seus projetos e da versão anterior. Descompacte o ZIP **MPC** e copie a pasta do instrumento para `VST2 Plugins` na mídia da MPC. Preserve seus bancos e ROMs em `CFMatrix`.
 2. Habilite o suporte a plugins externos na MPC e abra **CFMatrix 6000**. Comece com volume baixo.
-3. Toque em **FILES** e depois em **ITEM**. Gire o rotary para mover a seleção uma linha por vez. Pressione o rotary para abrir uma pasta, um banco SYX/MID ou um timbre. **RESCAN** atualiza as unidades, a pasta e a busca de ROMs.
+3. Toque em **FILES** e depois em **SCROLL**. Gire o rotary para mover a seleção uma linha por vez. Pressione o rotary para abrir uma pasta, um banco SYX/MID ou um timbre. **↻** atualiza as unidades, a pasta e a busca de ROMs.
 
-A versão 0.1.6 trata os toques com a faixa ociosa. Em **FILES → ROM**, o plugin refaz a busca de `CFMatrix/ROM/OS111.bin`. A imagem compatível aparece como **OS 1.11**. Ligue OS ROM na subaba ROM depois de conferir **READY**.
+O navegador segue o modelo do **CFSample Suite 1.0.0**. Um toque seleciona e outro abre. Dentro do banco, tocar em um timbre ou mover a seleção já o carrega.
+
+Selecione o SYX ou MID, toque em **+ IMPORT BANK** e aguarde **BANK SAVED**. Abra **LIBRARY** para usar os timbres sem o arquivo original. **± FAV** adiciona ou remove o timbre selecionado de **FAVORITES**. Preserve a pasta pessoal `CFMatrix/Library` ao atualizar o plugin.
+
+Em **FILES → ROM**, o plugin refaz a busca de `CFMatrix/ROM/OS111.bin`. A imagem compatível aparece como **OS 1.11**. Ligue OS ROM na subaba ROM depois de conferir **READY**.
 
 Em modo **Screen**, os quatro Q-Links controlam item, página, atalhos e histórico. A pasta `CFMatrix` fica na raiz do SSD e contém `Matrix-1000`, `Matrix-6`, `User` e `ROM`. O firmware opcional compatível é o do Matrix-1000 1.11. O [guia](platform/mpc/README.md) explica os formatos e os avisos.
 
@@ -22,7 +26,7 @@ Em modo **Screen**, os quatro Q-Links controlam item, página, atalhos e histór
 
 As 22 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
 
-**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-0.1.6.txt) passaram. A operação no MPC Key 61 físico ainda precisa de confirmação.
+**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-0.1.7.txt) passaram. A operação no MPC Key 61 físico ainda precisa de confirmação.
 
 ## Créditos e licenças
 
@@ -38,11 +42,11 @@ O plugin é distribuído sob [GNU GPL v3 somente](LICENSE). Consulte o [mapa de 
 
 ## English
 
-CFMatrix 6000 Heritage is a six-voice MPC instrument based on **Frederico Conte's Matrix 6000 (Conte Audio Lab)** with eight independently switchable effects from **J0KERPACK's InfeKt-FM1**. The built-in engine and 100 presets work without external ROMs. This alpha has been tested in the SDK simulator. Physical MPC Key 61 operation remains unverified. Open FILES, tap ITEM, turn the data wheel to browse one row at a time and press it to open. Use the MPC ZIP for installation and the Fonte ZIP for corresponding source.
+CFMatrix 6000 Heritage is a six-voice MPC instrument based on **Frederico Conte's Matrix 6000 (Conte Audio Lab)** with eight independently switchable effects from **J0KERPACK's InfeKt-FM1**. The built-in engine and 100 presets work without external ROMs. This alpha has been tested in the SDK simulator. Physical MPC Key 61 operation remains unverified. Open FILES, tap SCROLL, turn the data wheel to browse one row at a time and press it to open. Use the MPC ZIP for installation and the Fonte ZIP for corresponding source.
 
 ## Aviso legal e termo de responsabilidade — CFMatrix 6000 Heritage
 
-**Versão 0.1.6 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
+**Versão 0.1.7 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
 
 ### 1. Arquivos proprietários
 
@@ -64,7 +68,7 @@ O projeto reúne trabalhos originais e adaptações de código aberto. Cada auto
 
 ## Legal disclaimer & end-user responsibility — CFMatrix 6000 Heritage
 
-**Version 0.1.6 for MPC**
+**Version 0.1.7 for MPC**
 
 ### 1. Proprietary files
 

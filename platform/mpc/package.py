@@ -16,10 +16,10 @@ archive=out/f'CFMatrix-{version}-MPC.zip'
 with ZipFile(archive,'w',ZIP_DEFLATED) as z:
  for p in sorted(folder.rglob('*')):
   if p.is_file():z.write(p,'VST2 Plugins/'+str(p.relative_to(folder.parent)))
- for d in ['Matrix-1000','Matrix-6','User','ROM']:z.writestr('CFMatrix/'+d+'/',b'')
- z.write(root/'platform/mpc/README.md','CFMatrix-016-Guia.md')
+ for d in ['Matrix-1000','Matrix-6','User','ROM','Library']:z.writestr('CFMatrix/'+d+'/',b'')
+ z.write(root/'platform/mpc/README.md','CFMatrix-017-Guia.md')
  z.write(root/'AVISO-LEGAL.md','AVISO-LEGAL.md')
- report=out/'CFMatrix-016-Testes.txt'
+ report=out/'CFMatrix-017-Testes.txt'
  if report.exists():z.write(report,report.name)
  for p in ['third_party/mpc-plugin-sdk/tools/fonts/OFL-Roboto.txt','third_party/mpc-plugin-sdk/tools/fonts/OFL-TitilliumWeb.txt','app/web/fonts/OFL.txt','LICENSE','LICENSING.md','third_party/mpc-plugin-sdk/LICENSE','platform/mpc/infekt/LICENSE-ADDITIONAL-PERMISSION.md','platform/mpc/infekt/LICENSE-GPL-3.0']:
   z.write(root/p,'Licencas/'+p)

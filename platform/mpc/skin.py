@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 0.1.6 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 0.1.7 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -88,16 +88,17 @@ for tab in tabs:
 # File Explorer. Only the item encoder accepts hardware focus; Enter toggles
 # an independent action, so moving the wheel never loads a sound.
 tab=deepcopy(tabs[5])
-tab.update(tabName='SSD',fnKeySubIndex=6,qlinkBoundsData=['14 541 1004 76'])
+tab.update(tabName='SSD',fnKeySubIndex=6,qlinkBoundsData=['913 398 340 107'])
 ch=rows(tab);template=deepcopy(ch[1]);del ch[1:]
 file='panel0_6.png'
 ch[0]['componentData']['data']['image']=file
 bg=Image.new('RGB',(1280,628),'#20232d')
 d=ImageDraw.Draw(bg)
-d.rectangle((0,0,1280,78),'#292d39')
-logo=Image.open(base/'panel0_5.png').crop((16,17,418,94)).resize((247,48),Image.Resampling.LANCZOS)
-bg.paste(logo,(12,13))
-d.rectangle((14,77,1265,81),'#2468b7')
+d.rectangle((0,0,1280,628),'#191d27')
+d.rectangle((0,0,890,628),'#242936')
+d.rectangle((888,0,891,628),'#376ca4')
+logo=Image.open(base/'panel0_5.png').crop((16,17,418,94)).resize((310,59),Image.Resampling.LANCZOS)
+bg.paste(logo,(930,550))
 def keycap(id,name,x,y,w,h,fill='#323b4d',size=22):
  d.rounded_rectangle((x,y,x+w,y+h),6,fill,'#49566b',1)
  txt(x+w//2,y+h//2,name,size,white,'mm')
@@ -112,53 +113,52 @@ def push(id,x,y,w,h):
  c['componentData']['type']='cfTap'
  c['componentData']['data']=dict(version=1,handleName='Data')
  ch.append(c)
-for j,s in enumerate(['←','→','↑']):keycap([439,440,282][j],s,278+j*69,10,62,56,size=30)
-d.rounded_rectangle((490,10,978,66),6,'#10131c','#424d62')
-display('Path',294,503,10,465,56,23)
-keycap(285,'RESCAN',989,10,132,56,'#244775',20)
-jump('BANKS',5,1132,10,134,56)
-txt(22,108,'QUICK ACCESS',17,blue)
-txt(300,108,'NAME',17,blue)
-txt(944,108,'TYPE',17,blue)
-display('Position',448,580,84,340,46,22,True)
-keycap(283,'‹',1090,82,82,48,size=29)
-keycap(284,'›',1182,82,82,48,size=29)
-for k,name in enumerate(['Drives','CFMatrix','Matrix-1000','Matrix-6','User','ROM']):
- x=14;y=133+65*k
- d.rounded_rectangle((x,y,x+251,y+58),5,'#2c3241')
- if k==0:
-  d.rounded_rectangle((31,y+18,61,y+39),3,'#92c6fd')
-  d.rectangle((34,y+29,58,y+36),'#243953')
-  d.ellipse((51,y+30,55,y+34),'#82e2b1')
- else:
-  d.polygon([(31,y+17),(43,y+17),(48,y+22),(61,y+22),(61,y+40),(31,y+40)],'#508fd4')
-  d.rounded_rectangle((31,y+24,62,y+40),2,'#9bcaff')
- txt(78,y+29,name,21)
- push(441+k,x,y,252,59)
-# A single transparent film strip highlights the selection underneath the labels.
-strip=Image.new('RGBA',(988,392*9))
+for j,s in enumerate(['←','→','↑','↻']):
+ keycap([439,440,282,285][j],s,14+j*65,12,58,54,size=28)
+d.rounded_rectangle((276,12,751,66),5,'#10141e','#435374')
+display('Path',294,290,12,450,54,25)
+jump('BANKS',5,762,12,112,54)
+for k,(name,x,w) in enumerate([('CFMatrix',14,165),('Matrix-1000',186,209),('Matrix-6',402,174),('User',583,144),('ROM',734,140)]):
+ keycap(442+k,name,x,75,w,48,'#303d52',20)
+strip=Image.new('RGBA',(860,392*9))
 for i in range(1,9):
  a=ImageDraw.Draw(strip);y=i*392+(i-1)*49
- a.rounded_rectangle((0,y,987,y+46),4,'#1c5294','#5197e2')
- a.rectangle((0,y+3,5,y+43),'#87caff')
-strip.resize((494,196*9),Image.Resampling.LANCZOS).save(out/'selection.png')
-bar=control(rows(tabs[0])[1],'Selection',447,box(278,131,988,392))
+ a.rounded_rectangle((0,y,859,y+47),4,'#194e90','#519aea')
+ a.rectangle((0,y+2,5,y+45),'#9ad2ff')
+strip.resize((430,196*9),Image.Resampling.LANCZOS).save(out/'selection.png')
+bar=control(rows(tabs[0])[1],'Selection',447,box(14,132,860,392))
 bar['componentData']['data'].update(image='selection.png',numFrames=9)
 ch.append(bar)
 for k in range(8):
- y=131+k*49
- d.rounded_rectangle((278,y,1265,y+46),4,'#161a24' if k%2==0 else '#1a1f29')
- display('Item '+str(k),286+k,299,y,620,46,25)
- display('Type '+str(k),449+k,943,y,141,46,22)
- txt(1239,y+23,'›',27,blue,'mm')
- push(274+k,278,y,988,49)
+ y=132+k*49
+ d.rectangle((14,y,874,y+48),'#11151e' if k%2==0 else '#1a1f2b')
+ display('Item '+str(k),286+k,35,y,660,48,29)
+ display('Type '+str(k),449+k,710,y,154,48,24,True)
+ push(274+k,14,y,860,49)
+d.rectangle((14,533,874,536),'#3268aa')
+keycap(460,'LIBRARY',14,546,176,67,'#304b70')
+keycap(461,'+ IMPORT BANK',198,546,253,67,'#215da2')
+keycap(462,'★  FAVORITES',459,546,227,67,'#304b70')
+keycap(463,'±  FAV',694,546,180,67,'#304b70')
+keycap(441,'DRIVES',907,12,357,54)
+keycap(282,'BACK',907,75,357,54)
+for j,(name,up,down) in enumerate([('ROW',458,459),('PAGE',283,284)]):
+ for k,id in enumerate((up,down)):
+  keycap(id,('▲   ' if not k else '▼   ')+name,907+183*k,138+68*j,174,59,'#2a3241',21)
+keycap(438,'OPEN   ↵',907,276,357,68,'#1967b7',27)
+display('Position',448,907,347,357,47,24,True)
+d.rounded_rectangle((913,398,1253,505),8,'#222b3b')
+txt(1041,431,'SCROLL',23,blue)
+txt(1041,468,'Push to open',20)
+txt(1007,524,'PAGE',16,blue)
+display('Page counter',457,1080,505,120,38,24,True)
 # Four physical controls in the first Q-Link row of Screen mode.
 dial=deepcopy(next(i for i in defs if i['key']=='cfKnob')['value'])
 dial['disableCoarseDataWheel']=True
 dial['actions'].append(dict(version=1,onAction='Enter Pressed',handler='Toggle Switch',handleName='Parameter 438',additionalData=''))
 focus,knob,_=dial['componentsData']
-focus['bounds']['bounds']='0 0 247 76'
-knob['bounds']['bounds']='4 4 68 68'
+focus['bounds']['bounds']='0 0 340 107'
+knob['bounds']['bounds']='10 5 96 96'
 # Endless encoders repeat at 0/64/128 without a visual jump on recenter.
 import math
 reel=Image.new('RGBA',(60,60*129))
@@ -179,21 +179,9 @@ reel.save(out/'encoder.png')
 knob['componentData']['data'].update(filmStrip='encoder.png',numFrames=129)
 dial['componentsData']=[focus,knob]
 defs.append({'key':'cfWheel','value':dial})
-places=deepcopy(dial)
-places['componentsData'][1]['componentData']['data'].update(filmStrip='dial.png',numFrames=64)
-defs.append({'key':'cfPlaces','value':places})
-d.line((14,531,1265,531),'#365d91',2)
-for k,(title,detail) in enumerate([('ITEM','Push to open'),('PAGE',''),('PLACES',''),('HISTORY','Back / Forward')]):
- x=14+k*252
- d.rounded_rectangle((x,541,x+247,617),6,'#2b3547' if not k else '#191d27')
- txt(x+78,562,'Q'+str(k+1)+'   '+title,17,blue)
- if detail:txt(x+78,594,detail,18)
- else:display(title,457 if k==1 else 436,x+78,574,166,39,22)
- controlDial=control(template,title+' encoder',434+k,box(x,541,247,76))
- controlDial['componentData']['type']='cfPlaces' if k==2 else 'cfWheel'
- if k:controlDial['bounds']['acceptsHWFocus']='No'
- ch.append(controlDial)
-keycap(438,'OPEN   ↵',1026,541,239,76,'#205da6',23)
+controlDial=control(template,'Scroll',434,box(913,398,340,107))
+controlDial['componentData']['type']='cfWheel'
+ch.append(controlDial)
 bg.save(out/file)
 tabs.insert(6,tab)
 m=deepcopy(maps[5]);m['SubTab']=7

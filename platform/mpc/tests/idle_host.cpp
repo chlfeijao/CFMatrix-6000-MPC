@@ -36,7 +36,7 @@ int main(int argc,char** argv){
     assert(size>0&&chunk);
     assert(e->dispatcher(e,effSetChunk,0,size,chunk,0));
     usleep(100000);
-    tap(274);wait(286,"CFMatrix");
+    tap(274);wait(448,"TAP AGAIN TO OPEN");tap(274);wait(286,"CFMatrix");
     tap(438);wait(286,"Matrix-1000");
     tap(446);wait(286,"OS111.bin");wait(449,"OS 1.11");
     tap(441);wait(286,"MPC-SSD");

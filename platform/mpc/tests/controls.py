@@ -29,7 +29,7 @@ for tab in tabs:
     for n,i in enumerate(ids):
         if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
 assert set(ids)<=used and set(range(274,295))<=used and set(range(1,159))<=used
-assert len(params)==458 and len(tabs)==22 and len(ids)==65
+assert len(params)==464 and len(tabs)==22 and len(ids)==65
 print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)
 ssd=tabs[6]['componentDefinition']['componentsData']
 assert [r['handle remapping']['map'][0]['value'] for r in ssd if r['bounds']['acceptsHWFocus']=='Yes']==['Parameter 434']
@@ -43,5 +43,5 @@ print('PASS: SSD focus, fine wheel, Enter action and four Screen Q-Links')
 touch=next(x['value'] for x in json.loads(raw)['pageData']['componentDefinitions']['localComponentDefinitions'] if x['key']=='cfTap')
 assert not touch['ignoreMousePresses'] and not touch['componentsData']
 assert [(a['onAction'],a['handler'],a['handleName']) for a in touch['actions']]==[('Mouse Down','Toggle Switch','Data')]
-assert {int(r['handle remapping']['map'][0]['value'].split()[1]) for r in ssd if r['componentData']['type']=='cfTap'}==set(range(274,286))|set(range(438,447))
-print('PASS: 21 explicit SSD touch actions')
+assert {int(r['handle remapping']['map'][0]['value'].split()[1]) for r in ssd if r['componentData']['type']=='cfTap'}==set(range(274,286))|set(range(438,447))|set(range(458,464))
+print('PASS: 28 explicit SSD touch actions')

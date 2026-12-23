@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
-#include "banks.h"
+#include "library.h"
 #include <atomic>
 #include <array>
 #include <pthread.h>
@@ -14,6 +14,14 @@ class Browser {
     using Voice=std::array<uint8_t,134>;
     std::string plugin;
     Storage storage;
+    Library library;
+    // Immutable imported banks are cached on the worker, never the audio thread.
+    struct Cached {std::string path;Bytes bytes;};
+    std::vector<Cached> cache;
+    int tapped=-1;
+    static constexpr const char* favs=":FAVORITES";
+    static constexpr const char* saved=":LIBRARY";
+    std::vector<uint8_t> slots;
     std::vector<Item> list;
     std::vector<Voice> voices;
     View current;
@@ -31,26 +39,77 @@ class Browser {
     bool drive()const{
         return std::find(storage.drives.begin(),storage.drives.end(),current.path)!=storage.drives.end();
     }
-    void bankItems(){
-        auto file=fopen(current.path.c_str(),"rb");
-        if(!file){error="READ ERROR";return;}
+    void patch(int slot,const Voice& p){
+        std::string name=std::to_string(slot)+"   ";
+        for(int i=0;i<8;i++)name+=char(p[i]<32?p[i]+64:p[i]<127?p[i]:' ');
+        list.push_back({"",name,"PATCH"});voices.push_back(p);slots.push_back(slot);
+    }
+    bool decodeBank(const std::string& path,Bytes& data){
+        auto file=fopen(path.c_str(),"rb");
+        if(!file){error="READ ERROR";return false;}
         Bytes bytes(2097153);
         size_t n=fread(bytes.data(),1,bytes.size(),file);
         bool bad=ferror(file);fclose(file);
-        if(bad||n==bytes.size()){error=bad?"READ ERROR":"OVER 2 MiB";return;}
+        if(bad||n==bytes.size()){error=bad?"READ ERROR":"OVER 2 MiB";return false;}
         bytes.resize(n);
         parse(bytes,[&](const Bytes& f){
-            Voice p;
-            if(!decode(f,p.data()))return;
-            std::string name=std::to_string(f[4])+"   ";
-            for(int i=0;i<8;i++)name+=char(p[i]<32?p[i]+64:p[i]<127?p[i]:' ');
-            list.push_back({"",name,"PATCH"});voices.push_back(p);
+            Voice p;if(!decode(f,p.data()))return;
+            data.push_back(f[4]);data.insert(data.end(),p.begin(),p.end());
         });
-        if(list.empty())error="NO MATRIX PATCH";
+        if(data.empty())error="NO MATRIX PATCH";
+        return !data.empty();
+    }
+    void unpack(const Bytes& data){
+        for(size_t i=0;i+135<=data.size();i+=135){
+            Voice p;memcpy(p.data(),data.data()+i+1,134);patch(data[i],p);
+        }
+    }
+    void stored(){
+        bool fav=current.path==favs;
+        if(!library.dir().empty())for(auto& file:entries(library.dir())){
+            auto name=base(file);
+            if(name.size()<14||name.substr(name.size()-4)!=(fav?".cfp":".cfb"))continue;
+            if(fav){Bytes data;if(Library::read(file,data)&&data.size()==135)unpack(data);}
+            else list.push_back({file,name.substr(0,name.size()-13),"BANK"});
+        }
+        if(list.empty())error=fav?"NO FAVORITES":"NO SAVED BANKS";
+    }
+    void save(bool fav){
+        int i=current.cursor;Bytes data;
+        if(i<0||i>=int(list.size())){error="SELECT ITEM";return;}
+        if(library.root.empty())library=Library(plugin,storage);
+        if(fav){
+            if(!current.bank){error="SELECT PATCH";return;}
+            data.push_back(0);data.insert(data.end(),voices[i].begin(),voices[i].end());
+            auto msg=library.save(data,"",true);
+            if(current.path==favs)read();
+            error=msg;return;
+        }
+        auto path=current.bank?current.path:list[i].path;
+        if(!soundFile(path)){error="SELECT SYX / MID";return;}
+        if(current.bank){
+            for(size_t j=0;j<voices.size();j++){
+                data.push_back(slots[j]);data.insert(data.end(),voices[j].begin(),voices[j].end());
+            }
+        }else if(!decodeBank(path,data))return;
+        auto name=base(path);
+        error=library.save(data,name.substr(0,name.rfind('.')),false);
     }
     void read(){
-        list.clear();voices.clear();error.clear();
-        if(current.bank){bankItems();return;}
+        list.clear();voices.clear();slots.clear();error.clear();tapped=-1;
+        if(current.path==saved||current.path==favs){stored();return;}
+        if(current.bank){
+            Bytes data;
+            if(soundFile(current.path)){if(decodeBank(current.path,data))unpack(data);}
+            else {
+                for(auto& bank:cache)if(bank.path==current.path){unpack(bank.bytes);return;}
+                if(!Library::read(current.path,data)){error="BAD SAVED BANK";return;}
+                unpack(data);
+                if(cache.size()==8)cache.erase(cache.begin());
+                cache.push_back({current.path,std::move(data)});
+            }
+            return;
+        }
         if(current.path.empty()){
             for(auto& p:storage.drives)
                 list.push_back({p,p=="."?"TEST SSD":base(p),"DRIVE"});
@@ -91,6 +150,15 @@ class Browser {
     }
     void up(){
         if(current.path.empty())return;
+        if(current.path==favs||current.path==saved){
+            if(!back.empty())travel(-1);else go({});
+            return;
+        }
+        if(current.bank&&!soundFile(current.path)){
+            if(!back.empty()&&back.back().path==saved)travel(-1);
+            else go({saved});
+            return;
+        }
         auto old=current.path;
         if(!back.empty()&&back.back().path==parent(old)){
             travel(-1);return;
@@ -128,6 +196,8 @@ class Browser {
         current.cursor=i;
         auto& item=list[i];
         if(current.bank){voice=voices[i];loaded=true;}
+        else if(item.path==library.dir())go({saved});
+        else if(item.type=="BANK")go({item.path,true});
         else if(item.type=="FOLDER"||item.type=="DRIVE")go({item.path});
         else if(item.type=="SYX"||item.type=="MIDI")go({item.path,true});
         else if(item.type=="UNZIP")error="UNZIP ON COMPUTER";
@@ -150,6 +220,11 @@ class Browser {
             lines[10+k]=i<total?list[i].type:"";
         }
         auto p=current.path.empty()?std::string("DRIVES"):current.path;
+        if(current.path==saved)p="LIBRARY";
+        if(current.path==favs)p="FAVORITES";
+        if(current.bank&&current.path!=favs&&!soundFile(current.path)){
+            auto name=base(current.path);p="LIBRARY / "+name.substr(0,name.size()-13);
+        }
         if(p.size()>30)p="..."+p.substr(p.size()-27);
         lines[8]=p;
         lines[9]=error.empty()?(loaded?"LOADED":current.cursor<0?"UP":std::to_string(current.cursor+1)+" / "+std::to_string(total)):error;
@@ -158,15 +233,28 @@ class Browser {
     void handle(int c){
         loaded=false;refreshed=false;
         if(!list.empty())error.clear();
-        if(c<8)open(current.top+c);
+        int previous=tapped;tapped=-1;
+        if(c<8){
+            int i=current.top+c;
+            if(i<int(list.size())){
+                current.cursor=i;
+                if(current.bank||previous==i)open(i);
+                else {tapped=i;error="TAP AGAIN TO OPEN";}
+            }
+        }
+        else if(c==LibraryView)go({saved});
+        else if(c==Favorites)go({favs,true});
+        else if(c==Import||c==Favorite)save(c==Favorite);
         else if(c==8)up();
         else if(c==9||c==10||c==Page){
             int offset=c==Page?amount:c==9?-1:1;
             int page=std::clamp(std::max(0,current.cursor)/8+offset,0,std::max(0,int(list.size())-1)/8);
             current.top=current.cursor=page*8;
         }else if(c==11){
+            cache.clear();
             storage=Storage(plugin);images.scan(storage);refreshed=true;
-            if(!current.path.empty()&&!directory(current.bank?parent(current.path):current.path)){
+            if(library.root.empty())library=Library(plugin,storage);
+            if(current.path!=saved&&current.path!=favs&&!current.path.empty()&&!directory(current.bank?parent(current.path):current.path)){
                 current={};back.clear();forward.clear();
             }
             read();
@@ -175,6 +263,9 @@ class Browser {
         else if(c==Enter)open(current.cursor);
         else if(c==History)travel(amount);
         else if(c>=Place&&c<Place+6)shortcut(c-Place);
+        if((c==Move||c==Page||c==9||c==10)&&current.bank&&!list.empty()&&current.cursor>=0){
+            open(std::min(current.cursor,int(list.size())-1));
+        }
         publish();
     }
     using Pump=void(*)(void*);
@@ -193,13 +284,13 @@ class Browser {
         return nullptr;
     }
 public:
-    enum {Move=12,Enter,Page,History,Place};
+    enum {Move=12,Enter,Page,History,Place,LibraryView=22,Import,Favorites,Favorite};
     std::string lines[19];
     int row=0;
     bool loaded=false,refreshed=false;
     Images images;
     Voice voice{};
-    Browser(std::string location,const Storage& initial):plugin(location),storage(initial){
+    Browser(std::string location,const Storage& initial):plugin(location),storage(initial),library(location,initial){
         read();publish();
         started=pthread_create(&thread,nullptr,run,this)==0;
     }

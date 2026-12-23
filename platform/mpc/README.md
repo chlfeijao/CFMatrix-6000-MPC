@@ -1,6 +1,6 @@
-# CFMatrix 6000 Heritage · 0.1.6 alfa
+# CFMatrix 6000 Heritage · 0.1.7 alfa
 
-A versão 0.1.6 permite navegar sem tocar uma nota. Os 21 comandos do SSD recebem o toque diretamente. O navegador e o leitor de ROM procuram também volumes montados fora dos diretórios habituais.
+O navegador da v0.1.7 segue o modelo do CFSample Suite 1.0.0. A lista de oito linhas fica à esquerda, com seleção azul. À direita ficam os botões de navegação e o controle SCROLL. O rodapé reúne a biblioteca e os favoritos.
 
 Para testar, abra uma instância nova, toque em FILES e depois em ROM. Com a imagem descompactada em `CFMatrix/ROM/OS111.bin`, procure **OS 1.11** ao lado do arquivo. O atalho ROM também atualiza a busca. Na subaba ROM, confira **READY** e ligue OS ROM. O leitor tenta abrir OS111.bin diretamente e verifica o tamanho e o CRC antes de aceitar o arquivo.
 
@@ -44,20 +44,27 @@ A entrada do rack é mono. Os efeitos produzem dois canais. O processamento trab
 
 ### Abrir bancos diretamente
 
-1. Em PATCHES, toque em **FILES** para abrir o navegador SSD. Toque em **ITEM** para dar foco ao rotary. Em modo **Screen**, use o primeiro banco de Q-Links.
-2. Gire o rotary para selecionar uma linha. A seleção azul rola uma linha por vez na borda da lista. Gire acima do primeiro item para selecionar **UP**. Pressione o rotary para confirmar com **ENTER**. O botão **OPEN** tem a mesma função.
-3. Abra a unidade, a pasta e o banco. Selecione o timbre e confirme para carregá-lo no editor. Girar a roda mantém o timbre atual. Tocar diretamente em uma linha abre o item. Salve o projeto para guardar as edições. O número de programa anterior permanece no painel.
-4. Use **←** e **→** para voltar e avançar no histórico, **↑** para subir um nível e **‹** e **›** para trocar de página. **BANKS** abre as coleções. **BROWSE SSD / USB** retorna ao navegador.
-5. **RESCAN** relê as unidades, a pasta atual e as imagens de ROM. Use os atalhos laterais para ir direto às pastas. Com várias unidades, selecione primeiro a unidade desejada em **Drives**. Os atalhos dão preferência a ela quando a pasta existe.
+1. Em PATCHES, toque em **FILES**. Escolha **DRIVES** para ver as unidades ou use os atalhos no alto da tela. O botão **↻** atualiza as unidades, a lista e as ROMs.
+2. Toque uma vez na linha para selecionar a unidade, pasta ou banco. Toque de novo na mesma linha ou use **OPEN** para abrir. **BACK** sobe um nível. **←** e **→** percorrem o histórico.
+3. Toque em **SCROLL** para dar foco ao rotary. Gire para percorrer as linhas e pressione para abrir. **ROW** move uma linha e **PAGE** troca a página. Dentro do banco, tocar em um timbre ou mover a seleção já o carrega. Toque as teclas para ouvi-lo. Salve as edições antes de trocar.
+4. **BANKS** abre as coleções automáticas. **BROWSE SSD / USB** retorna ao navegador. Em modo Screen, use o primeiro banco de Q-Links.
+
+### Biblioteca e favoritos
+
+- Selecione um arquivo SYX, MID ou MIDI e toque em **+ IMPORT BANK**. Também funciona quando o banco está aberto. **BANK SAVED** confirma a gravação. **ALREADY SAVED** indica que a cópia já existe.
+- Entre em **LIBRARY** para abrir os bancos importados. O plugin grava os timbres válidos já decodificados em arquivos próprios .cfb. Os oito últimos bancos abertos pela biblioteca ficam em memória até atualizar a lista ou fechar a instância.
+- Com um timbre selecionado em um banco aberto, toque em **± FAV**. **FAVORITES** reúne esses timbres. O mesmo botão remove o favorito. Cada .cfp guarda o timbre do banco, sem as edições posteriores do painel.
+- Preserve **CFMatrix/Library** na raiz da mídia do plugin. É onde ficam as cópias pessoais. Inclua essa pasta no backup e leve-a junto se mudar de mídia. Se aparecer **NOT WRITABLE** ou **WRITE ERROR**, confira espaço livre e permissão de gravação.
+- Para confirmar uma importação, reabra o banco por LIBRARY. Esse acesso independe do SYX ou MID de origem. As coleções automáticas de BANKS continuam lendo os arquivos presentes nas pastas originais. Mantenha esses arquivos para projetos antigos que dependam da numeração das coleções.
 
 | Q-Link | Comando | Função |
 |---|---|---|
-| 1 | ITEM | Selecionar linha, como o rotary |
+| 1 | SCROLL | Selecionar linha, como o rotary |
 | 2 | PAGE | Mudar de página de oito itens |
 | 3 | PLACES | Abrir um dos seis atalhos |
 | 4 | HISTORY | Voltar ou avançar no histórico |
 
-O navegador lê arquivos `.SYX`, `.MID` ou `.MIDI` de até 2 MiB. Um MIDI precisa conter mensagens SysEx de timbres Matrix. **NO MATRIX PATCH** indica que o arquivo não tem timbres válidos. **NO DRIVE** indica que o plugin não encontrou unidades. Verifique se a mídia está montada na MPC e use RESCAN. A busca inclui a mídia do plugin, /media, /mnt, /run/media e os volumes montados nesses caminhos. O navegador ignora pastas ocultas e links simbólicos. Ele lê a mídia local sem copiar ou baixar arquivos.
+O navegador lê arquivos `.SYX`, `.MID` ou `.MIDI` de até 2 MiB. Um MIDI precisa conter mensagens SysEx de timbres Matrix. **NO MATRIX PATCH** indica que o arquivo não tem timbres válidos. **NO DRIVE** indica que o plugin não encontrou unidades. Verifique se a mídia está montada na MPC e use ↻. A busca inclui a mídia do plugin, /media, /mnt, /run/media e os volumes montados nesses caminhos. O navegador ignora pastas ocultas e links simbólicos. Os arquivos de origem são abertos somente para leitura.
 
 ### Coleções automáticas opcionais
 
@@ -68,6 +75,7 @@ CFMatrix/
     Matrix-1000/    arquivos .syx ou .mid do Matrix-1000
     Matrix-6/       arquivos .syx ou .mid do Matrix-6 e 6R
     User/           coleções pessoais
+    Library/        bancos importados e favoritos
     ROM/            OS111.bin e PATCH.bin opcionais
 ```
 
@@ -75,7 +83,7 @@ FILES → BANKS → COLLECTION oferece FACTORY, MATRIX-1000, MATRIX-6 / 6R, USER
 
 Cada SYX ou MID é um banco. A pasta indica o modelo, pois os dois usam o mesmo formato de timbre. Arquivos soltos na raiz de CFMatrix aparecem em USER. Os 100 programas de FACTORY são do projeto Matrix 6000. A numeração global dos externos depende da ordem dos arquivos, por isso mantenha a mesma mídia ao reabrir projetos.
 
-A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar RESCAN. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A biblioteca é de leitura. Escrita de bancos, favoritos e exportação não fazem parte desta alfa.
+A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar ↻. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A exportação de bancos em SysEx não faz parte desta alfa.
 
 ## ROMs opcionais
 
@@ -84,7 +92,7 @@ No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interr
 - OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `CFMatrix/ROM` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
 - PATCH ROM usa `CFMatrix/ROM/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use FILES → BANKS → COLLECTION → PATCH ROM para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
 - MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. O atalho ROM mostra os arquivos e seus tipos. Ligue os interruptores na subaba ROM.
-- RESCAN permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN) ou atualizar o índice de BANKS, crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
+- ↻ permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN) ou atualizar o índice de BANKS, crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
 
 ## Resultados e limites
 

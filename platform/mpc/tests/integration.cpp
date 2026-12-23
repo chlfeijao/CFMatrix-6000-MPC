@@ -54,12 +54,12 @@ int main(int argc,char** argv){
         }
         std::cerr<<"idle "<<id<<" -> "<<a.displayText(label)<<" expected "<<target<<"\n";assert(false);
     };
-    idleTap(274,286,"Matrix-1000");
+    idleTap(274,448,"TAP AGAIN");idleTap(274,286,"Matrix-1000");
     idleTap(444,286,"Six.SYX");
     idleTap(438,449,"PATCH");
     idleTap(439,286,"Six.SYX");
     idleTap(441,286,"TEST SSD");
-    idleTap(274,286,"Matrix-1000");
+    idleTap(274,448,"TAP AGAIN");idleTap(274,286,"Matrix-1000");
     std::cout<<"PASS: no audio callbacks during drive, shortcut, Enter, back and repeated touch actions\n";
     std::filesystem::create_directories("A New/Deep");
     memcpy(p,"MY PATCH",8);
@@ -69,8 +69,8 @@ int main(int argc,char** argv){
     for(int i=0;i<10;i++)std::ofstream("A New/Deep/Sound"+std::to_string(i)+".SyX",std::ios::binary).write((char*)file.data(),file.size());
     std::ofstream("A New/Deep/Zbad.mid")<<"invalid";
     click(285);waitFor(286,"A New");
-    click(274);waitFor(286,"Deep");
-    click(274);waitFor(286,"Sound0");
+    click(274);waitFor(448,"TAP AGAIN");click(274);waitFor(286,"Deep");
+    click(274);waitFor(448,"TAP AGAIN");click(274);waitFor(286,"Sound0");
     // Every wheel event moves one line, even for large host deltas.
     for(int i=1;i<=9;i++){
         step(434,i==1?127:a.getInt(434)+1);
@@ -81,7 +81,7 @@ int main(int argc,char** argv){
     step(434,0);waitFor(448,"9 / 11");assert(a.getInt(447)==7);
     step(434,63);waitFor(448,"8 / 11");assert(a.getInt(447)==6);
     click(284);waitFor(286,"Sound8");
-    click(276);waitFor(448,"NO MATRIX PATCH");
+    click(276);waitFor(448,"TAP AGAIN");click(276);waitFor(448,"NO MATRIX PATCH");
     click(282);waitFor(286,"Sound8");
     click(283);waitFor(286,"Sound0");
     for(int i=0;i<9;i++)step(434,a.getInt(434)+1);
@@ -111,6 +111,13 @@ int main(int argc,char** argv){
     assert(a.getInt(303)==1);
     click(274);a.reset();usleep(45000);a.process(ctx);assert(a.displayText(0)=="MY PATCH");
     a.reset();a.process(ctx);assert(a.displayText(0)=="MY PATCH");
+    click(461);waitFor(448,"BANK SAVED");
+    click(461);waitFor(448,"ALREADY SAVED");
+    click(463);waitFor(448,"FAV ADDED");
+    std::filesystem::remove("User/MIDI.MID");
+    click(460);waitFor(286,"MIDI");waitFor(449,"BANK");
+    click(438);waitFor(286,"MY PATCH");
+    click(462);waitFor(294,"FAVORITES");waitFor(286,"MY PATCH");
     click(180);assert(!a.getInt(303));
     const int ids[]={
 #include "../CFMatrix/src/selectors.h"
@@ -123,6 +130,32 @@ int main(int argc,char** argv){
             if(id==131)assert(a.displayText(id)==std::to_string(n));
         }
     }
+    auto reopened=std::make_unique<CFMatrix>();
+    auto command=[&](int id,int label,std::string part){
+        reopened->set(id,!reopened->getBool(id));
+        for(int n=0;n<500;n++){
+            reopened->process(ctx);
+            if(reopened->displayText(label).find(part)!=std::string::npos)return;
+            usleep(4000);
+        }
+        std::cerr<<id<<" got "<<reopened->displayText(label)<<" expected "<<part<<"\n";assert(false);
+    };
+    command(460,449,"BANK");command(438,286,"MY PATCH");command(438,0,"MY PATCH");
+    command(462,294,"FAVORITES");command(463,448,"FAV REMOVED");
+    command(462,448,"NO FAVORITES");
+    command(443,286,"one.SYX");command(459,448,"2 / 2");command(458,448,"1 / 2");
+    command(461,448,"BANK SAVED");
+    std::filesystem::remove("Matrix-1000/one.SYX");
+    command(460,287,"one");command(459,448,"2 / 2");command(438,449,"PATCH");
+    // Two new patches, only their names differ. Verify immediate recall on scroll.
+    std::ofstream duo("User/Duo.syx",std::ios::binary);
+    duo.write((char*)file.data(),file.size());
+    file[5]=('N'&15);file[273]=(file[273]+1)&127;
+    duo.write((char*)file.data(),file.size());duo.close();
+    command(445,286,"Duo.syx");command(438,287,"NY PATCH");
+    command(459,0,"NY PATCH");command(458,0,"MY PATCH");
+    std::cout<<"PASS: immediate patch change in both directions inside a two-patch bank\n";
+    std::cout<<"PASS: decoded SYX and MIDI imports, duplicate protection, favorites and loading after source removal and instance recreation\n";
     std::cout<<"PASS: SSD rescan, nested directories, pagination, invalid file, load and "<<std::size(ids)<<" inline selectors\n";
     std::cout<<"PASS: bank selection and wrap, legacy folder, invalid OS rejected, synthetic Patch ROM and Vintage switch\n";
 }
