@@ -15,3 +15,14 @@ The firmware package (`.fwsc`) links the app with fm1-base and felucca-bsp; fm1-
 licence text into it.
 
 No Oberheim ROM is in this repository or in its packages. A ROM a player loads is their own.
+
+## CFMatrix 6000 Heritage for MPC
+
+| Component | Source | License |
+|---|---|---|
+| MPC integration, browser, UI and tests in `platform/mpc/` | Carlos H L Feijão / Synth Patch Vault, adapted from Matrix 6000 by Frederico Conte / Conte Audio Lab | [GPL-3.0-only](LICENSE) |
+| Effects in `platform/mpc/infekt/` | Copyright © 2026 J0KERPACK, [InfeKt-FM1](https://github.com/j0kerpack/InfeKt-FM1) via [InfeKt-MPC](https://github.com/chlfeijao/InfeKt-MPC/tree/e9188e9967f976742a14067c90a69d6d398c7427) | [GPL-3.0-only](platform/mpc/infekt/LICENSE-GPL-3.0) and [upstream section 7 permission](platform/mpc/infekt/LICENSE-ADDITIONAL-PERMISSION.md) for the covered upstream files |
+| MPC Plugin SDK 1.2 | Copyright © 2026 inMusic Brands, Inc. | [MIT](third_party/mpc-plugin-sdk/LICENSE) |
+| SDK tooling fonts | Roboto and Titillium Web | [Roboto OFL](third_party/mpc-plugin-sdk/tools/fonts/OFL-Roboto.txt) and [Titillium Web OFL](third_party/mpc-plugin-sdk/tools/fonts/OFL-TitilliumWeb.txt) |
+
+The MPC adaptation changes voice initialization, oscillator and filter variation, output processing and resonance compensation in the original engine. The effects adapter provides separate processing and bypass for eight effects. The MPC build does not require the FM-1 base submodule. See [the bilingual notice](AVISO-LEGAL.md).

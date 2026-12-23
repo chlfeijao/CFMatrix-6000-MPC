@@ -1,0 +1,100 @@
+22 pages, no overlays, checked bounds and parameter links: Counter({'Button': 173, 'cfKnob': 144, 'cfSelect': 65, 'Image': 45, 'Label': 37, 'cfSwitch': 23, 'cfPatch': 21, 'cfVintage': 1, 'cfFader': 1})
+PASS: SSD rescan, nested directories, pagination, invalid file, load and 65 inline selectors
+PASS: bank selection and wrap, legacy folder, invalid OS rejected, synthetic Patch ROM and Vintage switch
+PASS startup, 100 programs, FX, reset, first note and sequencer
+PASS: single, 100-program bank, SMF1 continued SysEx, truncation, checksum, nibble, family
+SYNTHS_B.SYX valid patches: 101
+SYNTHS_A.SYX valid patches: 101
+MATRIX1.SYX valid patches: 1
+MATRIX2.SYX valid patches: 101
+MATRIX0.SYX valid patches: 100
+OS 1.11 ACTIVE second 0 peak 0
+OS 1.11 ACTIVE second 1 peak 0
+OS 1.11 ACTIVE second 2 peak 0
+OS 1.11 ACTIVE second 3 peak 0.173317
+OS 1.11 ACTIVE second 4 peak 0.174379
+OS 1.11 ACTIVE second 5 peak 0.0159471
+Chorus 0.032475097097540304
+Phaser 0.02544236676176216
+Dist 0.03067331047302459
+Boost 0.01396656711677476
+EQ 0.011590869734605021
+Delay 0.01372913422264205
+Reverb 0.015767234581441168
+Shimmer 0.021766068723263185
+PASS: 8 solo effects, isolation, combined chain, individual bypass and all modes
+32 PASS  (19 passed, 0 warnings, 0 failures)
+64 PASS  (19 passed, 0 warnings, 0 failures)
+128 PASS  (19 passed, 0 warnings, 0 failures)
+256 PASS  (19 passed, 0 warnings, 0 failures)
+512 PASS  (19 passed, 0 warnings, 0 failures)
+100 factory renders. Silent: []
+PASS: Vintage, arp, chord, filter and program selection
+PASS: 10 state round-trips, block 32
+PASS: 10 state round-trips, block 64
+PASS: 10 state round-trips, block 128
+PASS: 10 state round-trips, block 256
+PASS: 10 state round-trips, block 512
+Res Comp 0 dB vs 0 [(16, -3.76), (32, -5.65), (48, -6.78), (63, -4.16)]
+Res Comp 1 dB vs 0 [(16, 0.04), (32, 0.01), (48, -0.01), (63, 0.32)]
+Validating platform/mpc/CFMatrix/build/Synth Patch Vault - VST - CFMatrix 6000
+OK     plugin.json: CFMatrix 6000 by Synth Patch Vault (instrument, uid CfM6)
+OK     folder name "Synth Patch Vault - VST - CFMatrix 6000"
+OK     file32: cfmatrix-6000-arm32.so is a 32-bit ARM shared object
+OK     file32: needed libraries: libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2, ld-linux-armhf.so.3
+OK     file32: max GLIBC requirement 2.27
+OK     file32: exports VSTPluginMain
+OK     file64: cfmatrix-6000-arm64.so is a 64-bit AArch64 shared object
+OK     file64: needed libraries: libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2
+OK     file64: max GLIBC requirement 2.27
+OK     file64: exports VSTPluginMain
+OK     uid matches the binary (CfM6)
+OK     name matches the binary (CFMatrix 6000)
+OK     manufacturer matches the binary (Synth Patch Vault)
+OK     kind matches the binary (instrument)
+OK     numInputs matches the binary (0)
+OK     numOutputs matches the binary (2)
+OK     TUI.json: Q-Link group rectangles enclose their controls evenly
+OK     TUI.json: 42 text styles complete (font name, style, height)
+OK     TUI.json: pictures take 108 MB decoded in all (31 files)
+OK     TUI.json: all parameter handles are within 0..433
+OK     TUI.json: image attack.png present
+OK     TUI.json: image decay.png present
+OK     TUI.json: image delay.png present
+OK     TUI.json: image dial.png present
+OK     TUI.json: image digit.png present
+OK     TUI.json: image hit.png present
+OK     TUI.json: image panel0_0.png present
+OK     TUI.json: image panel0_1.png present
+OK     TUI.json: image panel0_2.png present
+OK     TUI.json: image panel0_3.png present
+OK     TUI.json: image panel0_4.png present
+OK     TUI.json: image panel0_5.png present
+OK     TUI.json: image panel0_6.png present
+OK     TUI.json: image panel1_0.png present
+OK     TUI.json: image panel1_1.png present
+OK     TUI.json: image panel1_2.png present
+OK     TUI.json: image panel2_0.png present
+OK     TUI.json: image panel2_1.png present
+OK     TUI.json: image panel3_0.png present
+OK     TUI.json: image panel3_1.png present
+OK     TUI.json: image panel3_2.png present
+OK     TUI.json: image panel3_3.png present
+OK     TUI.json: image panel4_0.png present
+OK     TUI.json: image panel4_1.png present
+OK     TUI.json: image panel5_0.png present
+OK     TUI.json: image panel5_1.png present
+OK     TUI.json: image panel5_2.png present
+OK     TUI.json: image panel5_3.png present
+OK     TUI.json: image release.png present
+OK     TUI.json: image sustain.png present
+OK     TUI.json: image switch0.png present
+OK     TUI.json: image switch1.png present
+OK     TUI.json: image track.png present
+OK     TUI.json: image vol.png present
+OK     TUI.json: 22 tabs
+OK     Q-Links.json: 22 tab maps, all values in range
+OK     no GUI layouts: the MPC desktop software shows TUI.json scaled to 0.57 in the plugin window and Program Edit (docs/desktop-gui.md)
+OK     browser_images/soundsmode.png: 270x110 Sounds mode tile
+OK     version.xml uiversion 0.1.0.0
+0 errors, 0 warnings

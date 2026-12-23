@@ -1,94 +1,77 @@
-# M-Vave Matrix 6000
+# CFMatrix 6000 Heritage para Akai MPC
 
-A six-voice synthesizer for the M-VAVE FM-1, after the Oberheim Matrix-1000, Matrix-6 and Matrix-6R. Open source
-(GPL-3.0), by Conte Audio Lab.
+**v0.1.4 alfa reconstruída · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
 
-<p align="center">
-  <a href="https://youtu.be/lFaIPh1DFf0"><img src="https://img.youtube.com/vi/lFaIPh1DFf0/maxresdefault.jpg" width="640" alt="Watch the Matrix 6000 film on YouTube"></a>
-</p>
+Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1000. A versão para MPC adapta o **Matrix 6000 de Frederico Conte (Conte Audio Lab)** e integra os efeitos do **InfeKt-FM1 de J0KERPACK**. Funciona com 100 timbres incluídos, sem exigir ROM externa.
 
-<p align="center">
-  <img src="docs/card.png" width="240" alt="The Matrix 6000's start screen on the FM-1">
-  <img src="docs/screen.png" width="240" alt="The main screen with a patch">
-</p>
-<p align="center">
-  <a href="https://fredconte-code.github.io/matrix-6000/"><img src="docs/editor.png" width="720" alt="Open the Matrix 6000's editor page"></a>
-</p>
+[**Baixar o plugin para MPC**](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/download/mpc-v0.1.4/CFMatrix-0.1.4-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v0.1.4) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
 
-- **The voice**: two DCOs, a 4-pole filter and a VCA per voice as the CEM3396 does them, three envelopes, two LFOs,
-  two ramps, the tracking generator and the ten-slot modulation matrix.
-- **Plays out of the box** on an operating system of its own that behaves as Oberheim's 1.11 does, or on your own 1.11
-  OS ROM, loaded once from the page. **No Oberheim ROM comes with it.**
-- **Patches**: 100 sounds of its own, and a bank of 100 places for yours.
-  Patches and banks of a Matrix-1000, Matrix-6 or Matrix-6R load as `.syx` (a Matrix-6's splits and master settings
-  are ignored).
-- **Made to play**: an arpeggiator, a Euclidean sequencer, chord mode, MIDI over USB and Bluetooth, the originals'
-  SysEx.
-- **Ableton Link over Wi-Fi**: the arpeggiator and the sequencer on the session's tempo and beat.
-- **A page for it**, <https://fredconte-code.github.io/matrix-6000/>: the panel as an editor that follows the FM-1, the banks, the
-  ROM loader and the Wi-Fi network. Open it in Chrome or Edge, with the FM-1 on USB.
+![Tela inicial com seleção de timbres e controles do CFMatrix 6000](docs/CFMatrix-6000-MPC.png)
 
-The [owner's manual](app/MANUAL.md) has every page and button.
+## Instalação e uso
 
-## Install
+1. Faça uma cópia dos seus projetos e da versão anterior. Descompacte o ZIP **MPC** e copie a pasta do instrumento para `VST2 Plugins` na mídia da MPC. Preserve seus bancos e ROMs em `CFMatrix`.
+2. Habilite o suporte a plugins externos na MPC e abra **CFMatrix 6000**. Comece com volume baixo.
+3. Em **FILES → BROWSE SSD / USB**, escolha a unidade, a pasta, o banco SYX ou MIDI e o timbre. Use **RESCAN** para atualizar a lista.
 
-1. Download the latest `matrix6000-X.Y.Z.fwsc` from the
-   [releases](https://github.com/fredconte-code/matrix-6000/releases/latest).
-2. Install it with the [FM-1 Firmware Hub](https://thefirmwarehub.com/) or any FM-1 installer. The package carries the
-   update loader: to go back, install M-VAVE's firmware or another one the same way.
-3. Play.
+As 22 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
 
-Installing another firmware may erase loaded ROMs and the patches you wrote: back your banks up on the page first.
+**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-0.1.4.txt) passaram. A operação no MPC Key 61 físico ainda precisa de confirmação. A reconstrução usa os recursos visuais da v0.1.3 e pode apresentar diferenças sonoras em relação à primeira compilação da v0.1.4.
 
-## On the FM-1
+## Créditos e licenças
 
-| Button | What |
+| Contribuição | Autoria e origem |
 |---|---|
-| Keys, PRESET | Play; choose a patch |
-| SEL | The next bank; held, PRESET chooses it |
-| K1-K4, SELECT, ALGO | Turn the parameters on the screen |
-| EDIT | The patch: DCO 1, DCO 2, VCF, the voice, the tracking and ramps, a page a press |
-| ENV, LFO | The envelopes 1 to 3, the LFOs 1 and 2 |
-| FX | The modulation matrix (the instrument has no effects) |
-| ARP | The arpeggiator: mode, division, octaves, gate, latch |
-| SEQ, PLAY | The Euclidean sequencer and its transport |
-| REC | Chord mode; held, a key sets the key |
-| GLO | The octave, Ableton Link, the presets' extras, Bluetooth |
-| SAVE | The patch with its arpeggio, sequence and chords: a press shows where, a second writes |
+| Motor original, sistema interno e timbres | **Frederico Conte / Conte Audio Lab** · [Matrix 6000](https://github.com/fredconte-code/matrix-6000) |
+| Efeitos estéreo | **J0KERPACK** · [InfeKt-FM1](https://github.com/j0kerpack/InfeKt-FM1), incorporado via [InfeKt-MPC](https://github.com/chlfeijao/InfeKt-MPC/tree/e9188e9967f976742a14067c90a69d6d398c7427) |
+| Adaptação para MPC, interface e integração | **Carlos H L Feijão / Synth Patch Vault** |
+| Modelo CEM3396 e circuito de controle | **George Reales / discoDSP** · [Retromulator](https://github.com/reales/retromulator), via [MTRX-1K](https://github.com/gprmusicproject/mtrx-1k) do **GPR Music Project** |
+| MPC Plugin SDK 1.2 | **inMusic Brands, Inc.** · [MIT](third_party/mpc-plugin-sdk/LICENSE) |
 
-## Your own ROMs and patches
+O plugin é distribuído sob [GNU GPL v3 somente](LICENSE). Consulte o [mapa de licenças](LICENSING.md) e a [permissão adicional do InfeKt-FM1](platform/mpc/infekt/LICENSE-ADDITIONAL-PERMISSION.md). A documentação da versão para M-VAVE FM-1 está em [README-FM1.md](README-FM1.md).
 
-The page's ROM tab takes your own files and sends them to the FM-1 over USB, nowhere else: the OS ROM (32 KB, version
-1.11 only) and the patch ROM (64 KB), whose banks 2 to 9 follow the firmware's two. Remove goes back to what it came
-with. Patch files (`.syx`) load into banks 0 and 1 from the page.
+## English
 
-## Build
+CFMatrix 6000 Heritage is a six-voice MPC instrument based on **Frederico Conte's Matrix 6000 (Conte Audio Lab)** with eight independently switchable effects from **J0KERPACK's InfeKt-FM1**. The built-in engine and 100 presets work without external ROMs. This reconstructed alpha has been tested in the SDK simulator. Physical MPC Key 61 operation remains unverified. Use the MPC ZIP for installation and the Fonte ZIP for corresponding source.
 
-```sh
-git clone --recursive https://github.com/fredconte-code/matrix-6000
-cd matrix-6000
-sh tests/run_tests.sh                       # the panel, the simulator, the page (cc, node, python3, uv)
-base/tools/setup_toolchain.sh --only jieli,ac79-sdk,python   # once: fm1-base's pinned toolchain
-./build.sh                                  # app/build/matrix6000.fwsc
-./build.sh --release 1.0.0                  # app/build/matrix6000-1.0.0.fwsc
-```
+## Aviso legal e termo de responsabilidade — CFMatrix 6000 Heritage
 
-The toolchain is JieLi's (Linux x86-64; on macOS it runs in Docker). Releases are built and signed on GitHub from a
-`vX.Y.Z` tag (`.github/workflows/release.yml`); the page deploys from `app/web` on every push to `main`.
-[app/README.md](app/README.md) has the layout and the tests.
+**Versão 0.1.4 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
 
-## Credits
+### 1. Arquivos proprietários
 
-- The CEM3396 voice and the CV network come from the Matrix-1000 emulation of
-  [Retromulator](https://github.com/reales/retromulator), by discoDSP, by way of
-  [MTRX-1K](https://github.com/gprmusicproject/mtrx-1k), by GPR Music Project (both GPL-3.0).
-- [fm1-base](https://github.com/charlesvestal/fm1-base), by Charles Vestal and contributors, and
-  [felucca-bsp](https://github.com/hugelton/felucca-bsp), by Leo Kuroshita, run it on the FM-1.
+O **CFMatrix 6000 Heritage** é um instrumento virtual independente. O plugin e os pacotes MPC deste projeto **não contêm nem distribuem imagens de ROM, firmware proprietário, amostras de áudio ou bancos de fábrica da Oberheim**. Os timbres incluídos são do projeto Matrix 6000. O código e os recursos de terceiros redistribuídos sob licença estão identificados nos créditos e nas licenças do projeto.
 
-## Licence
+### 2. Responsabilidade do usuário
 
-GPL-3.0-only ([LICENSE](LICENSE)), by Conte Audio Lab, built on fm1-base (MPL-2.0).
-[LICENSING.md](LICENSING.md) says where each part comes from.
+O instrumento funciona com o motor interno e os timbres incluídos. **O uso de ROMs é opcional.** Se optar por carregar uma imagem de sistema ou de timbres, um banco SysEx/MIDI ou outro arquivo externo, você é responsável por obtê-lo e utilizá-lo legalmente, de acordo com a legislação da sua jurisdição e as licenças aplicáveis. Isso pode incluir a extração de uma unidade física de sua propriedade quando permitida por lei. A equipe do CFMatrix não fornece, hospeda ou indica links para ROMs proprietárias e não presta assistência para obtê-las.
 
-Not affiliated with Oberheim or M-VAVE. Oberheim, Matrix-1000 and Matrix-6 are their owners' trademarks, named here
-only to say what this firmware plays.
+### 3. Vínculos e marcas
+
+Este projeto é independente e não tem afiliação, patrocínio, endosso ou aprovação da Oberheim, da inMusic Brands, Inc. (Akai Professional) ou dos demais titulares das marcas citadas. Oberheim, Matrix-6, Matrix-6R, Matrix-1000, Akai, MPC e MPC Key 61 são nomes e marcas de seus respectivos titulares. Seu uso identifica os equipamentos de referência e a compatibilidade pretendida.
+
+### 4. Propriedade intelectual e responsabilidade
+
+O projeto reúne trabalhos originais e adaptações de código aberto. Cada autor mantém os direitos sobre suas contribuições. Ao baixar, instalar ou usar o instrumento, você reconhece sua responsabilidade pelo uso de arquivos externos. Na medida permitida por lei, os desenvolvedores não respondem por danos, reclamações ou obrigações decorrentes da obtenção ou do uso indevido desses arquivos pelo usuário. O software é fornecido sem garantia, conforme as licenças aplicáveis, em especial as seções 15 e 16 da GNU GPL v3. Este aviso não limita direitos legais irrenunciáveis nem acrescenta restrições às licenças de software livre.
+
+---
+
+## Legal disclaimer & end-user responsibility — CFMatrix 6000 Heritage
+
+**Version 0.1.4 for MPC**
+
+### 1. Proprietary files
+
+**CFMatrix 6000 Heritage** is an independent virtual instrument. The plugin and this project's MPC packages **do not contain or distribute Oberheim ROM images, proprietary firmware, audio samples or factory sound banks**. The included presets come from the Matrix 6000 project. The project credits and license notices identify third-party code and assets redistributed under license.
+
+### 2. User responsibility
+
+The instrument runs with its built-in engine and included presets. **ROMs are optional.** If you load a system ROM, patch ROM, SysEx/MIDI bank or any other external file, you are responsible for acquiring and using it lawfully under the laws of your jurisdiction and the applicable licenses. This may include dumping a hardware unit you own where permitted by law. The CFMatrix team does not supply, host, link to or assist in acquiring proprietary ROMs.
+
+### 3. Trademarks and affiliation
+
+This project is independent and is not affiliated with, sponsored by, endorsed by or approved by Oberheim, inMusic Brands, Inc. (Akai Professional) or the other trademark owners mentioned here. Oberheim, Matrix-6, Matrix-6R, Matrix-1000, Akai, MPC and MPC Key 61 are names and marks of their respective owners. They are used solely to identify reference instruments and intended compatibility.
+
+### 4. Intellectual property and limitation of liability
+
+This project combines original work with adaptations of open-source software. Each author retains the rights to their contributions. By downloading, installing or using the instrument, you acknowledge your responsibility for external files. To the extent permitted by law, the developers accept no liability for claims, damages or obligations arising from your acquisition or misuse of those files. The software is provided without warranty under the applicable licenses, particularly sections 15 and 16 of GNU GPL v3. This notice does not limit non-waivable legal rights or impose additional restrictions on free software licenses.

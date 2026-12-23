@@ -1,1 +1,18 @@
-{"name":"CFMatrix 6000","manufacturer":"Synth Patch Vault","version":"0.1.4","sdk-version":"1.2","format":"vst2","kind":"instrument","uid":"CfM6","numInputs":0,"numOutputs":2,"category":"Synth","file32":"VST/cfmatrix-6000-arm32.so","file64":"VST/cfmatrix-6000-arm64.so","description":"Six voice Matrix synthesizer. Heritage test edition.","author":"Conte Audio Lab / Synth Patch Vault","license":"GPL-3.0-only","url":"https://github.com/chlfeijao/CFMatrix-6000-MPC"}
+{
+  "name": "CFMatrix 6000",
+  "manufacturer": "Synth Patch Vault",
+  "version": "0.1.4",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "CfM6",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/cfmatrix-6000-arm32.so",
+  "file64": "VST/cfmatrix-6000-arm64.so",
+  "description": "Six-voice MPC synth based on Matrix 6000 by Frederico Conte (Conte Audio Lab), with InfeKt-FM1 effects by J0KERPACK.",
+  "author": "Carlos H L Feijão / Synth Patch Vault, Conte Audio Lab, J0KERPACK",
+  "license": "GPL-3.0-only",
+  "url": "https://github.com/chlfeijao/CFMatrix-6000-MPC"
+}
