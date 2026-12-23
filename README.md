@@ -4,7 +4,7 @@
 
 Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1000. A versão para MPC adapta o **Matrix 6000 de Frederico Conte (Conte Audio Lab)** e integra os efeitos do **InfeKt-FM1 de J0KERPACK**. Funciona com 100 timbres incluídos, sem exigir ROM externa.
 
-[**Baixar o plugin para MPC**](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/download/mpc-v0.1.4/CFMatrix-0.1.4-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v0.1.4) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
+[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v0.1.4/CFMatrix-0.1.4-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v0.1.4) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
 
 ![Tela inicial com seleção de timbres e controles do CFMatrix 6000](docs/CFMatrix-6000-MPC.png)
 
