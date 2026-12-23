@@ -1,0 +1,8 @@
+CFMatrix 6000 Heritage para MPC • 0.1.6 alfa
+
+Para instalar, abra CFMatrix-0.1.6-MPC.zip e siga o guia.
+O arquivo Fonte inclui todo o código necessário para compilar o plugin MPC, inclusive o SDK.
+O submódulo do firmware FM-1 é independente e não participa da compilação MPC.
+O arquivo .patch é opcional e contém as alterações sobre a revisão 6ce6b02.
+A pasta de ROMs é opcional e vem vazia. Veja AVISO-LEGAL.md e LICENSING.md.
+O código-fonte também está em https://github.com/chlfeijao/CFMatrix-6000-MPC/tree/mpc-v0.1.6
