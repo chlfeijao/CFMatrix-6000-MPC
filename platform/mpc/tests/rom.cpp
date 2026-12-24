@@ -10,7 +10,7 @@ int main(){
     mpc::ProcessContext ctx{};ctx.numFrames=128;ctx.outputs=output;ctx.numOutputs=2;
     a.process(ctx);assert(a.displayText(259)=="MISSING");
     assert(!rename("test-image","ROM/Oberheim Matrix 1000 1.11"));
-    a.setNormalised(446,1);
+    a.setNormalised(492,1);
     for(int j=0;j<500&&a.displayText(259)!="READY";j++){usleep(4000);}
     assert(a.displayText(259)=="READY");
     std::cout<<"PASS: live rescan, OS 1.11 detected by contents under a nonstandard filename\n";

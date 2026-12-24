@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 1.0.0 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 1.0.1 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -39,20 +39,9 @@ def txt(x,y,s,z=20,c=white,anchor='lm',limit=None):
  while limit and font.getlength(s)>limit:
   z-=1;font=ImageFont.truetype('DejaVuSans-Bold.ttf',z)
  d.text((x,y),s,font=font,fill=c,anchor=anchor)
-def jump(title,idx,x,y,w,h):
- d.rounded_rectangle((x,y,x+w,y+h),6,'#245088')
- txt(x+w//2,y+h//2,title,23,white,'mm')
- c=control(button,title,'CurrentSubTab',box(x,y,w,h))
- c['componentData']['data'].update(buttonId=idx,numButtonsInGroup=7)
- ch.append(c)
-def display(title,id,x,y,w,h,z,center=False):
- c=control(label,title,id,box(x,y,w,h))
- style=c['componentData']['data']['textStyle']
- style['font']['height']=float(z)
- if center:style['justification']='horizontallyCentred verticallyCentred'
- ch.append(c)
 for tab in tabs:
  title=tab['tabName']
+ if title=='FILES':continue
  file=rows(tab)[0]['componentData']['data']['image']
  bg=Image.open(base/file).convert('RGB')
  d=ImageDraw.Draw(bg)
@@ -60,7 +49,7 @@ for tab in tabs:
   if title!='PATCHES':
    for y in range(63,111):
     v=49-y//40;d.line((925,y,1279,y),(v,v+1,v+11))
-   txt(942,82,f"{tab['fnKeySubIndex']+1:02}  /  07     HERITAGE",17,blue)
+   txt(942,82,f"{tab['fnKeySubIndex']+1:02}  /  06     HERITAGE",17,blue)
  ch=rows(tab)
  for c in ch.copy():
   data=c['componentData']
@@ -68,8 +57,7 @@ for tab in tabs:
   handles=c['handle remapping']['map']
   if not handles:continue
   handle=handles[0]['value']
-  if handle=='CurrentSubTab':data['data']['numButtonsInGroup']=7
-  if handle=='CurrentSubTab' and data['data']['buttonId']==5:data['data']['buttonId']=6
+  if handle=='CurrentSubTab':data['data']['numButtonsInGroup']=6
   if data['type']=='cfSelect':
    j=int(handle.split()[1])
    d.rounded_rectangle((x+13,y+45,x+292,y+103),5,'#0d1017','#4c5970',2)
@@ -80,118 +68,72 @@ for tab in tabs:
    d.rectangle((x+108,y+21,x+302,y+58),'#1e202a')
    if data['type']=='cfSwitch':txt(x+114,y+34,data['name'],18,blue,limit=182)
    else:txt(x+113,y+40,data['name'],17,limit=182)
- if title=='FILES':
-  for y in range(535,623):
-   v=49-y//40;d.line((260,y,1002,y),(v,v+1,v+11))
-  jump('BROWSE SSD / USB   ›',6,320,538,640,76)
  bg.save(out/file)
-# File Explorer. Only the item encoder accepts hardware focus; Enter toggles
-# an independent action, so moving the wheel never loads a sound.
-tab=deepcopy(tabs[5])
-tab.update(tabName='SSD',fnKeySubIndex=6,qlinkBoundsData=['913 391 340 107'])
-ch=rows(tab);template=deepcopy(ch[1]);del ch[1:]
-file='panel0_6.png'
-ch[0]['componentData']['data']['image']=file
-bg=Image.new('RGB',(1280,628),'#20232d')
-d=ImageDraw.Draw(bg)
-d.rectangle((0,0,1280,628),'#191d27')
-d.rectangle((0,0,890,628),'#242936')
-d.rectangle((888,0,891,628),'#376ca4')
-logo=Image.open(base/'panel0_5.png').crop((16,17,418,94)).resize((310,59),Image.Resampling.LANCZOS)
-bg.paste(logo,(930,550))
-def keycap(id,name,x,y,w,h,fill='#323b4d',size=22):
- d.rounded_rectangle((x,y,x+w,y+h),6,fill,'#49566b',1)
- txt(x+w//2,y+h//2,name,size,white,'mm')
- push(id,x,y,w,h)
-# An explicit touch action works even when the image on a key is transparent.
-tap=deepcopy(next(i for i in defs if i['key']=='cfSwitch')['value'])
-tap['componentsData']=[]
-tap['actions']=[dict(version=1,onAction='Mouse Down',handler='Toggle Switch',handleName='Data',additionalData='')]
-defs.append({'key':'cfTap','value':tap})
-def push(id,x,y,w,h):
- c=control(button,'Tap'+str(id),id,box(x,y,w,h))
- c['componentData']['type']='cfTap'
- c['componentData']['data']=dict(version=1,handleName='Data')
+# VAULT 1.1. Native geometry, 31 contiguous local indices, and the CFMatrix
+# SDK component templates. Palette conversion leaves the logo and knob intact.
+import numpy as np
+for path in (root/'vault/assets').glob('spv*.png'):
+ a=np.array(Image.open(path).convert('RGBA'))
+ r,g,b=[v.astype(float) for v in a[:,:,:3].transpose(2,0,1)]
+ amber=(r>g*1.2)&(g>b*1.1)
+ led=((b>r*1.12)&(g>r*1.15)&(b>150))|((b>g*1.2)&(r>g)&(b>140))
+ if path.name=='spv_bg.png':
+  for mask in (amber,led):mask[15:390,468:628]=False
+ a[amber,:3]=np.clip(np.column_stack((r[amber]*.30+3,r[amber]*.64+5,r[amber]*.94+12)),0,255)
+ a[led,:3]=np.column_stack((b[led]*.57,b[led]*.78,b[led]))
+ sprite=Image.fromarray(a)
+ if path.name=='spv_bg.png':
+  logo=Image.open(base/'panel0_5.png').crop((16,17,418,94)).convert('RGBA').resize((236,45),Image.Resampling.LANCZOS)
+  sprite.paste(logo,(804,567))
+ sprite.save(out/path.name)
+idx=json.loads((root/'vault/indices.json').read_text())
+(root/'CFMatrix/src/vault/keys.inc').write_text(''.join('"'+k+'",\n' for k in sorted(idx,key=idx.get)))
+tab=tabs[5]
+tab.update(tabName='VAULT',qlinkBoundsData=['18 18 1244 540'])
+ch=rows(tab);encoder=deepcopy(ch[1]);del ch[1:]
+ch[0]['componentData']['data']['image']='spv_bg.png'
+def bind(k):return 464+idx['spv_'+k]
+def action(k,b,on='press',off='idle'):
+ c=control(button,k,bind(k),b)
+ c['componentData']['data'].update(onImage='spv_'+on+'.png',offImage='spv_'+off+'.png')
  ch.append(c)
-for j,s in enumerate(['←','→','↑','↻']):
- keycap([439,440,282,285][j],s,14+j*65,12,58,54,size=28)
-d.rounded_rectangle((276,12,751,66),5,'#10141e','#435374')
-display('Path',294,290,12,450,54,25)
-jump('BANKS',5,762,12,112,54)
-for k,(name,x,w) in enumerate([('CFMatrix',14,165),('Matrix-1000',186,209),('Matrix-6',402,174),('User',583,144),('ROM',734,140)]):
- keycap(442+k,name,x,75,w,48,'#303d52',20)
-strip=Image.new('RGBA',(860,392*9))
-for i in range(1,9):
- a=ImageDraw.Draw(strip);y=i*392+(i-1)*49
- a.rounded_rectangle((0,y,859,y+47),4,'#194e90','#519aea')
- a.rectangle((0,y+2,5,y+45),'#9ad2ff')
-strip.resize((430,196*9),Image.Resampling.LANCZOS).save(out/'selection.png')
-bar=control(rows(tabs[0])[1],'Selection',447,box(14,132,860,392))
-bar['componentData']['data'].update(image='selection.png',numFrames=9)
-ch.append(bar)
-for k in range(8):
- y=132+k*49
- d.rectangle((14,y,874,y+48),'#11151e' if k%2==0 else '#1a1f2b')
- display('Item '+str(k),286+k,35,y,660,48,29)
- display('Type '+str(k),449+k,710,y,154,48,24,True)
- push(274+k,14,y,860,49)
-d.rectangle((14,533,874,536),'#3268aa')
-keycap(460,'LIBRARY',14,546,176,67,'#304b70')
-keycap(461,'+ IMPORT BANK',198,546,253,67,'#215da2')
-keycap(462,'★  FAVORITES',459,546,227,67,'#304b70')
-keycap(463,'±  FAV',694,546,180,67,'#304b70')
-keycap(441,'DRIVES',907,12,357,54)
-keycap(282,'BACK',907,75,357,54)
-for j,(name,up,down) in enumerate([('ROW',458,459),('PAGE',283,284)]):
- for k,id in enumerate((up,down)):
-  keycap(id,('▲   ' if not k else '▼   ')+name,907+183*j,138+68*k,174,59,'#2a3241',21)
-keycap(438,'OPEN   ↵',907,276,357,68,'#1967b7',27)
-display("Position",448,907,346,205,45,24,True)
-txt(1112,368,"PAGE",16,blue)
-display("Page counter",457,1164,346,98,45,24,True)
-d.rounded_rectangle((913,391,1253,490),8,"#222b3b")
-txt(1041,419,"SCROLL",23,blue)
-txt(1041,457,"Push to open",20)
-for i,v in enumerate(["1×","1.5×","2×","3×"]):
- x=913+i*86
- d.rounded_rectangle((x,496,x+82,546),5,"#2d384d")
- txt(x+41,509,"Q"+str(i+1),15,blue,"mm")
- txt(x+41,532,v,20,white,"mm")
-# Four physical controls in the first Q-Link row of Screen mode.
-dial=deepcopy(next(i for i in defs if i['key']=='cfKnob')['value'])
-dial['disableCoarseDataWheel']=True
-dial['actions'].append(dict(version=1,onAction='Enter Pressed',handler='Toggle Switch',handleName='Parameter 438',additionalData=''))
-focus,knob,_=dial['componentsData']
-focus['bounds']['bounds']='0 0 340 107'
-knob['bounds']['bounds']='10 5 96 96'
-# Endless encoders repeat at 0/64/128 without a visual jump on recenter.
-import math
-reel=Image.new('RGBA',(60,60*129))
-for n in range(129):
- face=Image.new('RGBA',(204,204))
- paint=ImageDraw.Draw(face)
- for r,colour in [(98,'#101218'),(93,'#7397c4'),(89,'#161924'),(78,'#42465b'),(75,'#11131c')]:
-  paint.ellipse((102-r,102-r,102+r,102+r),colour)
- for r in range(70,0,-1):
-  v=29+(70-r)//3
-  paint.ellipse((102-r,102-r,102+r,102+r),(v,v+1,v+10))
- angle=2*math.pi*(n%64)/64
- def radial(r):return (102+round(r*math.sin(angle)),102-round(r*math.cos(angle)))
- paint.line([radial(29),radial(72)],white,8)
- paint.ellipse([v-5 for v in radial(89)]+[v+5 for v in radial(89)],blue)
- reel.paste(face.resize((60,60),Image.Resampling.LANCZOS),(0,60*n))
-reel.save(out/'encoder.png')
-knob['componentData']['data'].update(filmStrip='encoder.png',numFrames=129)
-dial['componentsData']=[focus,knob]
-defs.append({'key':'cfWheel','value':dial})
-controlDial=control(template,'Scroll',434,box(913,391,340,107))
-controlDial['componentData']['type']='cfWheel'
-ch.append(controlDial)
-bg.save(out/file)
-tabs.insert(6,tab)
-m=deepcopy(maps[5]);m['SubTab']=7
-m['Bank Direction']='RowTopDown'
-m['Q-Links']={'Q-Link '+str(i):434+i-13 if i>=13 else -1 for i in range(1,17)}
-maps.insert(6,m)
+def caption(k,b,z=22,align='left',color='fff7f2e5'):
+ c=control(label,k+' text',bind(k),b)
+ style=c['componentData']['data']['textStyle']
+ style.update(colour=color,justification=align+' verticallyCentred')
+ style['font'].update(name='Roboto',style='Medium',height=float(z))
+ ch.append(c)
+rot=deepcopy(next(i['value'] for i in defs if i['key']=='cfKnob'))
+rot['actions']=[a for a in rot['actions'] if a['onAction']=='Mouse Down']
+focus,knob,_=rot['componentsData']
+for c in (focus,knob):c['bounds']['bounds']='0 0 140 140'
+focus['componentData']['data'].update(backgroundColour='222468b7',outlineColour='ff98caff',backgroundInset=0.,outlineThickness=2.)
+style=deepcopy(label['componentData']['data']['textStyle'])
+style.update(colour='00000000',justification='horizontallyCentred verticallyCentred')
+style['font'].update(name='Roboto',style='Regular',height=20.)
+knob['componentData']['data']=dict(version=4,knobType='ValueSlider',textStyle=style,dragOrientation='Vertical',handleName='Data')
+rot['componentsData']=[focus,knob]
+defs.append(dict(key='spvRotary',value=rot))
+c=control(encoder,'Encoder',464,'478 247 140 140')
+c['componentData']['type']='spvRotary'
+c['bounds']['acceptsHWFocus']='Yes'
+ch.append(c)
+action('focus','485 198 126 37','focus_patches','focus_banks')
+for key,x,w in [('bank',44,404),('patch',648,588)]:
+ caption(key+'_count',box(x+w-106,18,100,46),18,'right','ff98caff')
+ for i in range(10):
+  name=key+'_'+str(i+1)
+  y=86+i*45
+  caption(name,box(x+15,y,w-27,45))
+  action(name,box(x,y,w,45),key+'_on',key+'_off')
+for x,name in [(487,'prev'),(552,'next')]:
+ action('page_'+name,box(x,435,57,48))
+ action(name,box(x,499,57,48))
+caption('page','471 392 154 42',17,'horizontallyCentred','ff98caff')
+caption('path','32 569 754 42',20)
+caption('refresh','1060 568 188 44',17,'horizontallyCentred','ff98caff')
+action('refresh','1060 568 188 44','refresh_on','refresh_off')
+maps[5]['Bank Direction']='RowTopDown'
+maps[5]['Q-Links']={'Q-Link '+str(i):464 if i==13 else -1 for i in range(1,17)}
 for file,content in [('TUI.json',ui),('Q-Links.json',q)]:
  (out/file).write_text(json.dumps(content,indent=4,ensure_ascii=False))

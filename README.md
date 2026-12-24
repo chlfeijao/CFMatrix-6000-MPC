@@ -1,10 +1,10 @@
 # CFMatrix 6000 Heritage para Akai MPC
 
-**v1.0.0 · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
+**Pré-lançamento v1.0.1 · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
 
 Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1000. A versão para MPC adapta o **Matrix 6000 de Frederico Conte (Conte Audio Lab)** e integra os efeitos do **InfeKt-FM1 de J0KERPACK**. Funciona com 100 timbres incluídos, sem exigir ROM externa.
 
-[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v1.0.0/CFMatrix-1.0.0-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v1.0.0) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
+[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v1.0.1/CFMatrix-1.0.1-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v1.0.1) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
 
 ![Tela inicial com seleção de timbres e controles do CFMatrix 6000](docs/CFMatrix-6000-MPC.png)
 
@@ -12,21 +12,21 @@ Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1
 
 1. Faça uma cópia dos seus projetos e da versão anterior. Descompacte o ZIP **MPC** e copie a pasta do instrumento para `VST2 Plugins` na mídia da MPC. Preserve seus bancos e ROMs em `CFMatrix`.
 2. Habilite o suporte a plugins externos na MPC e abra **CFMatrix 6000**. Comece com volume baixo.
-3. Toque em **FILES** e depois em **SCROLL**. Gire o rotary para mover a seleção uma linha por vez. Pressione o rotary para abrir uma pasta, um banco SYX/MID ou um timbre. **↻** atualiza as unidades, a pasta e a busca de ROMs.
 
-O navegador segue o modelo do **CFSample Suite 1.0.0**. Um toque seleciona e outro abre. Dentro do banco, tocar em um timbre ou mover a seleção já o carrega.
+A aba **VAULT** do Synth Patch Vault Kit v1.1 substitui as páginas FILES e SSD. A interface mantém as duas listas de dez linhas do kit, com as cores do CFMatrix e a logo no rodapé.
 
-Selecione o SYX ou MID, toque em **+ IMPORT BANK** e aguarde **BANK SAVED**. Abra **LIBRARY** para usar os timbres sem o arquivo original. **± FAV** adiciona ou remove o timbre selecionado de **FAVORITES**. Preserve a pasta pessoal `CFMatrix/Library` ao atualizar o plugin.
+1. Faça backup da versão anterior e dos bancos antes de atualizar. Instale a pasta do plugin em `VST2 Plugins`.
+2. No computador, copie os arquivos para `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000/Patches/`. Use uma pasta por banco, por exemplo `Patches/Matrix-1000/MATRIX0.SYX`. Arquivos soltos aparecem no banco Patches.
+3. Abra **VAULT** ou toque em **FILES** no painel inicial. Toque em **RECARREGAR** após alterar a pasta. Selecione o banco à esquerda e o arquivo à direita. Use o seletor de foco, as setas ou o Q-Link 13 em modo Screen.
+4. Cada arquivo SYX, MID ou MIDI ocupa uma linha. Em arquivos com vários programas, use **− / +** no painel inicial para percorrer os timbres. O limite é de 2 MiB por arquivo.
 
-Em **FILES → ROM**, o plugin refaz a busca de `CFMatrix/ROM/OS111.bin`. A imagem compatível aparece como **OS 1.11**. Ligue OS ROM na subaba ROM depois de conferir **READY**.
+A VAULT funciona somente para leitura. As pastas antigas em `CFMatrix` e a biblioteca .cfb/.cfp não são indexadas. Preserve os originais e copie os SYX ou MID para Patches. As ROMs opcionais continuam em `CFMatrix/ROM` na raiz da mídia.
 
-Em modo **Screen**, os quatro Q-Links percorrem a lista em **1×, 1,5×, 2× e 3×**. As colunas **ROW** e **PAGE** têm a seta para cima sobre a seta para baixo. Os atalhos e o histórico continuam na tela. A pasta `CFMatrix` fica na raiz do SSD e contém `Matrix-1000`, `Matrix-6`, `User` e `ROM`. O firmware opcional compatível é o do Matrix-1000 1.11. O [guia](platform/mpc/README.md) explica os formatos e os avisos.
+![VAULT com nomes ilustrativos](docs/CFMatrix-VAULT.png)
 
-![Navegador SSD com pastas e bancos de exemplo, prévia do SDK](docs/CFMatrix-SSD.png)
+As 21 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
 
-As 22 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
-
-**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-1.0.0.txt) passaram. A operação no MPC Key 61 físico ainda precisa de confirmação.
+**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-1.0.1.txt) passaram com dois avisos de tamanho do SDK para textos e controles do kit. A operação no MPC Key 61 físico ainda precisa de confirmação.
 
 ## Créditos e licenças
 
@@ -42,11 +42,11 @@ O plugin é distribuído sob [GNU GPL v3 somente](LICENSE). Consulte o [mapa de 
 
 ## English
 
-CFMatrix 6000 Heritage is a six-voice MPC instrument based on **Frederico Conte's Matrix 6000 (Conte Audio Lab)** with eight independently switchable effects from **J0KERPACK's InfeKt-FM1**. The built-in engine and 100 presets work without external ROMs. This release has been tested in the SDK simulator. Physical MPC Key 61 operation remains unverified. Open FILES, tap SCROLL, turn the data wheel to browse one row at a time and press it to open. The four Screen Q-Links scroll at 1×, 1.5×, 2× and 3×. Use the MPC ZIP for installation and the Fonte ZIP for corresponding source.
+CFMatrix 6000 Heritage is a six-voice MPC instrument based on Frederico Conte's Matrix 6000 with eight effects from J0KERPACK's InfeKt-FM1. Back up your previous installation. Copy SYX or MIDI files into the plugin's Patches directory, one subfolder per bank. Select a bank and file in VAULT. Use − / + on the main panel for multi-program files. The browser is read-only. Optional ROMs stay in CFMatrix/ROM at the drive root.
 
 ## Aviso legal e termo de responsabilidade — CFMatrix 6000 Heritage
 
-**Versão 1.0.0 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
+**Versão 1.0.1 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
 
 ### 1. Arquivos proprietários
 
@@ -68,7 +68,7 @@ O projeto reúne trabalhos originais e adaptações de código aberto. Cada auto
 
 ## Legal disclaimer & end-user responsibility — CFMatrix 6000 Heritage
 
-**Version 1.0.0 for MPC**
+**Version 1.0.1 for MPC**
 
 ### 1. Proprietary files
 

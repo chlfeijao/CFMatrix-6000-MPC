@@ -26,3 +26,7 @@ No Oberheim ROM is in this repository or in its packages. A ROM a player loads i
 | SDK tooling fonts | Roboto and Titillium Web | [Roboto OFL](third_party/mpc-plugin-sdk/tools/fonts/OFL-Roboto.txt) and [Titillium Web OFL](third_party/mpc-plugin-sdk/tools/fonts/OFL-TitilliumWeb.txt) |
 
 The MPC adaptation changes voice initialization, oscillator and filter variation, output processing and resonance compensation in the original engine. The effects adapter provides separate processing and bypass for eight effects. The MPC build does not require the FM-1 base submodule. See [the bilingual notice](AVISO-LEGAL.md).
+
+### Synth Patch Vault Kit v1.1
+
+The VAULT tab uses the catalog and controls headers and artwork supplied by Carlos H L Feijão / Synth Patch Vault. CFMatrix generates its native controls with its MPC skin generator. The kit's reference component templates and parameter table are omitted. The kit credits Nuked-SC55 (nukeykt) and juce-jv880 (giulioz). The [original notice](platform/mpc/vault/LICENSE-original) is retained for that reference material, including its commercial use restrictions and source distribution conditions.

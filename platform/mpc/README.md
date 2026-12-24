@@ -1,10 +1,6 @@
-# CFMatrix 6000 Heritage · 1.0.0
+# CFMatrix 6000 Heritage · 1.0.1
 
-O navegador da v1.0.0 segue o modelo do CFSample Suite 1.0.0. A lista de oito linhas fica à esquerda, com seleção azul. À direita ficam os botões de navegação e o controle SCROLL. O rodapé reúne a biblioteca e os favoritos.
-
-Para testar, abra uma instância nova, toque em FILES e depois em ROM. Com a imagem descompactada em `CFMatrix/ROM/OS111.bin`, procure **OS 1.11** ao lado do arquivo. O atalho ROM também atualiza a busca. Na subaba ROM, confira **READY** e ligue OS ROM. O leitor tenta abrir OS111.bin diretamente e verifica o tamanho e o CRC antes de aceitar o arquivo.
-
-Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
+Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 21 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
 ## Instalação e atualização
 
@@ -40,67 +36,31 @@ Em projetos antigos, confira os efeitos antes de salvar. O antigo FX ON passa a 
 
 A entrada do rack é mono. Os efeitos produzem dois canais. O processamento trabalha a 44,1 kHz. O plugin informa 160 amostras de latência de processamento, cerca de 3,6 ms nessa taxa, inclusive em bypass. A latência total depende da MPC.
 
-## FILES e organização da mídia
+## VAULT
 
-### Abrir bancos diretamente
+A aba **VAULT** do Synth Patch Vault Kit v1.1 substitui as páginas FILES e SSD. A interface mantém as duas listas de dez linhas do kit, com as cores do CFMatrix e a logo no rodapé.
 
-1. Em PATCHES, toque em **FILES**. Escolha **DRIVES** para ver as unidades ou use os atalhos no alto da tela. O botão **↻** atualiza as unidades, a lista e as ROMs.
-2. Toque uma vez na linha para selecionar a unidade, pasta ou banco. Toque de novo na mesma linha ou use **OPEN** para abrir. **BACK** sobe um nível. **←** e **→** percorrem o histórico.
-3. Toque em **SCROLL** para dar foco ao rotary. Gire para percorrer as linhas e pressione para abrir. **ROW** move uma linha e **PAGE** troca a página. Dentro do banco, tocar em um timbre ou mover a seleção já o carrega. Toque as teclas para ouvi-lo. Salve as edições antes de trocar.
-4. **BANKS** abre as coleções automáticas. **BROWSE SSD / USB** retorna ao navegador. Em modo Screen, use o primeiro banco de Q-Links.
+1. Faça backup da versão anterior e dos bancos antes de atualizar. Instale a pasta do plugin em `VST2 Plugins`.
+2. No computador, copie os arquivos para `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000/Patches/`. Use uma pasta por banco, por exemplo `Patches/Matrix-1000/MATRIX0.SYX`. Arquivos soltos aparecem no banco Patches.
+3. Abra **VAULT** ou toque em **FILES** no painel inicial. Toque em **RECARREGAR** após alterar a pasta. Selecione o banco à esquerda e o arquivo à direita. Use o seletor de foco, as setas ou o Q-Link 13 em modo Screen.
+4. Cada arquivo SYX, MID ou MIDI ocupa uma linha. Em arquivos com vários programas, use **− / +** no painel inicial para percorrer os timbres. O limite é de 2 MiB por arquivo.
 
-### Biblioteca e favoritos
-
-- Selecione um arquivo SYX, MID ou MIDI e toque em **+ IMPORT BANK**. Também funciona quando o banco está aberto. **BANK SAVED** confirma a gravação. **ALREADY SAVED** indica que a cópia já existe.
-- Entre em **LIBRARY** para abrir os bancos importados. O plugin grava os timbres válidos já decodificados em arquivos próprios .cfb. Os oito últimos bancos abertos pela biblioteca ficam em memória até atualizar a lista ou fechar a instância.
-- Com um timbre selecionado em um banco aberto, toque em **± FAV**. **FAVORITES** reúne esses timbres. O mesmo botão remove o favorito. Cada .cfp guarda o timbre do banco, sem as edições posteriores do painel.
-- Preserve **CFMatrix/Library** na raiz da mídia do plugin. É onde ficam as cópias pessoais. Inclua essa pasta no backup e leve-a junto se mudar de mídia. Se aparecer **NOT WRITABLE** ou **WRITE ERROR**, confira espaço livre e permissão de gravação.
-- Para confirmar uma importação, reabra o banco por LIBRARY. Esse acesso independe do SYX ou MID de origem. As coleções automáticas de BANKS continuam lendo os arquivos presentes nas pastas originais. Mantenha esses arquivos para projetos antigos que dependam da numeração das coleções.
-
-| Q-Link | Comando | Função |
-|---|---|---|
-| 1 | 1× | Uma linha por passo, como o rotary |
-| 2 | 1,5× | Alterna entre uma e duas linhas |
-| 3 | 2× | Duas linhas por passo |
-| 4 | 3× | Três linhas por passo |
-
-Os quatro controles percorrem pastas, bancos e timbres nos dois sentidos. Use a coluna ROW para avançar ou voltar uma linha e PAGE para trocar de página. A seta superior sobe e a inferior desce. Os atalhos e o histórico ficam no alto da tela. A versão 1.0.0 conta as mudanças do rotary antes do arredondamento. A relação entre cada clique físico e os eventos enviados pelo MPC ainda precisa ser verificada no Key 61.
-
-O navegador lê arquivos `.SYX`, `.MID` ou `.MIDI` de até 2 MiB. Um MIDI precisa conter mensagens SysEx de timbres Matrix. **NO MATRIX PATCH** indica que o arquivo não tem timbres válidos. **NO DRIVE** indica que o plugin não encontrou unidades. Verifique se a mídia está montada na MPC e use ↻. A busca inclui a mídia do plugin, /media, /mnt, /run/media e os volumes montados nesses caminhos. O navegador ignora pastas ocultas e links simbólicos. Os arquivos de origem são abertos somente para leitura.
-
-### Coleções automáticas opcionais
-
-Na raiz da mídia, crie a estrutura abaixo. A busca aceita variações de maiúsculas e minúsculas. Os arquivos ficam diretamente em cada pasta.
-
-```text
-CFMatrix/
-    Matrix-1000/    arquivos .syx ou .mid do Matrix-1000
-    Matrix-6/       arquivos .syx ou .mid do Matrix-6 e 6R
-    User/           coleções pessoais
-    Library/        bancos importados e favoritos
-    ROM/            OS111.bin e PATCH.bin opcionais
-```
-
-FILES → BANKS → COLLECTION oferece FACTORY, MATRIX-1000, MATRIX-6 / 6R, USER e PATCH ROM. BANK muda de arquivo. PREV e NEXT percorrem páginas de oito posições do banco. Toque na linha para carregar. Os botões de banco ou página já selecionam o primeiro timbre de destino. A coleção vazia mostra EMPTY / ROM OFF e mantém o som atual.
-
-Cada SYX ou MID é um banco. A pasta indica o modelo, pois os dois usam o mesmo formato de timbre. Arquivos soltos na raiz de CFMatrix aparecem em USER. Os 100 programas de FACTORY são do projeto Matrix 6000. A numeração global dos externos depende da ordem dos arquivos, por isso mantenha a mesma mídia ao reabrir projetos.
-
-A busca automática dessas coleções ocorre na criação da instância nas mesmas unidades do navegador. Para atualizar COLLECTION, recrie a instância. No navegador SSD basta usar ↻. Limites de 2 MiB por arquivo, 8 MiB totais de SYX/MID, 2.000 timbres externos. O leitor aceita mensagens Oberheim 10 06 com comandos 01 e 0D de 275 bytes e checksum válido. Ignora mensagens incompatíveis, splits, master e eventos musicais. A exportação de bancos em SysEx não faz parte desta versão.
+A VAULT funciona somente para leitura. As pastas antigas em `CFMatrix` e a biblioteca .cfb/.cfp não são indexadas. Preserve os originais e copie os SYX ou MID para Patches. As ROMs opcionais continuam em `CFMatrix/ROM` na raiz da mídia.
 
 ## ROMs opcionais
 
 No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interruptores são independentes. Deixe ambos desligados para trabalhar somente com o motor nativo e SYX/MID. Troque de modo com as teclas soltas e o transporte parado, pois a placa emulada é reiniciada.
 
 - OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `CFMatrix/ROM` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
-- PATCH ROM usa `CFMatrix/ROM/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use FILES → BANKS → COLLECTION → PATCH ROM para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
-- MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. O atalho ROM mostra os arquivos e seus tipos. Ligue os interruptores na subaba ROM.
-- ↻ permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN) ou atualizar o índice de BANKS, crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
+- PATCH ROM usa `CFMatrix/ROM/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use os índices 100 a 899 no teclado numérico para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
+- MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. Ligue os interruptores na subaba ROM.
+- RECARREGAR na VAULT permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN), crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
 
 ## Resultados e limites
 
 O teste de referência usa GOLDWALL, nota MIDI 36, velocidade 95, corte 120, FM, pressão, acompanhamento de teclado e ENV 1 do VCF zerados. Em ressonâncias 0 e 48, a queda medida passou de 6,78 para 0,01 dB RMS com RES COMP. No valor 63 houve aumento de 0,32 dB. Não há comparação calibrada com o instrumento físico.
 
-O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. Confira a sensibilidade do rotary e o push no teclado físico.
+O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta seis textos abaixo de 22 px e 22 controles menores que 48 × 48 px. Mantivemos as dimensões do kit. Confira leitura, toque e encoder no teclado físico.
 
 ## Compilação a partir da raiz do código
 
@@ -114,9 +74,11 @@ python3 platform/mpc/package.py
 python3 third_party/mpc-plugin-sdk/tools/preview_ui.py platform/mpc/CFMatrix
 ```
 
-A saída fica em `platform/mpc/CFMatrix/build/Synth Patch Vault - VST - CFMatrix 6000`. Os recursos visuais já estão no código-fonte. Para regenerá-los antes de compilar use `python3 platform/mpc/skin.py` com Pillow e DejaVu Sans Bold. A base gráfica de base013 contém a logo renderizada. Para validar o firmware opcional, informe o caminho absoluto em OS111 ao chamar tests/run.sh. Textos dinâmicos dependem da fonte do host.
+A saída fica em `platform/mpc/CFMatrix/build/Synth Patch Vault - VST - CFMatrix 6000`. Os recursos visuais já estão no código-fonte. Para regenerá-los antes de compilar use `python3 platform/mpc/skin.py` com NumPy, Pillow e DejaVu Sans Bold. A base gráfica de base013 contém a logo renderizada. Para validar o firmware opcional, informe o caminho absoluto em OS111 ao chamar tests/run.sh. Textos dinâmicos dependem da fonte do host.
 
 ## Créditos
+
+Navegador Synth Patch Vault Kit v1.1 de Carlos H L Feijão. Consulte LICENSING.md e vault/LICENSE-original para os créditos de referência.
 
 Código sob GPL-3.0-only. Base chlfeijao/CFMatrix-6000-MPC em 6ce6b02, motor de Conte Audio Lab e contribuições identificadas em LICENSING.md. Integração MPC para Synth Patch Vault. Build adaptado de chlfeijao/InfeKt-MPC em e9188e9. MPC Plugin SDK 1.2 da inMusic, licença MIT incluída em third_party/mpc-plugin-sdk. Produto independente, sem afiliação ou suporte oficial da Akai ou da Oberheim.
 

@@ -155,7 +155,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1000;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1001;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -189,43 +189,33 @@ class CFMatrix:public mpc::Plugin {
     static constexpr int selectors[]={
 #include "selectors.h"
     };
-    banks::Browser browser{pluginDir,media};
-    enum {Item=434,Open=438,Back,Forward,Quick,Highlight=447,Status=448};
-    int lastNav[19]{};
-    // Count distinct host writes before the SDK rounds them to integers.
-    // A single accelerated event is still a single physical movement.
-    std::atomic<float> scrollValue[4]{};
-    std::atomic<int> scrollTicks[4]{};
-    bool halfStep=false;
-    static constexpr int scrollMax=512;
+    banks::Browser browser{pluginDir};
+    static constexpr int Vault=464,scrollMax=512;
+    int lastNav[31]{};
+    std::atomic<float> scrollValue{0};
+    std::atomic<int> scrollTicks{0};
     struct Request {int cmd,delta;};
     Request pending[16]{};
     int head=0,count=0;
     void enqueue(int cmd,int delta=0){
         if(count){
             auto& last=pending[(head+count-1)%16];
-            if(last.cmd==cmd&&cmd==banks::Browser::Move&&(last.delta>0)==(delta>0)){
+            if(last.cmd==cmd&&cmd==0&&(last.delta>0)==(delta>0)){
                 last.delta=std::clamp(last.delta+delta,-32768,32768);return;
             }
         }
         // Reserve room for the push after a rapid spin.
-        if(count<(cmd==banks::Browser::Move?15:16)){
+        if(count<(cmd==0?15:16)){
             pending[(head+count)%16]={cmd,delta};++count;
         }
     }
-    static int lineId(int row){return row<9?286+row:Status+row-9;}
-    std::atomic<unsigned char> text[19][128]{};
+    std::atomic<unsigned char> text[31][128]{};
     bool keys[12+2*std::size(selectors)]{};
     int keyId(int k)const{return k<12?274+k:304+k-12;}
     void cacheLine(int row,const char* line){
         int j=0;
         for(;j<127&&line[j];j++)text[row][j].store(line[j]);
         text[row][j].store(0);
-    }
-    void show(int row,const char* line){
-        cacheLine(row,line);
-        int id=lineId(row);
-        put(id,getInt(id)<5000?9999:0);
     }
     bool staleRequest=false;
     // The MPC may suspend process() on a silent track. The existing disk
@@ -238,13 +228,9 @@ class CFMatrix:public mpc::Plugin {
     void syncBrowser(){
         inputPending=false;
         staleRequest=browser.pending();head=count=0;
-        halfStep=false;
-        for(int k=0;k<4;k++){
-            scrollValue[k].store(getNormalised(Item+k));
-            scrollTicks[k].store(0);
-        }
-        for(int i=4;i<19;i++)lastNav[i]=getInt(i<13?Item+i:458+i-13);
-        for(int i=0;i<12;i++)keys[i]=getBool(keyId(i));
+        scrollValue.store(getNormalised(Vault));
+        scrollTicks.store(0);
+        for(int i=0;i<31;i++)lastNav[i]=getInt(Vault+i);
     }
     void idleBrowser(){
         // During playback leave dispatch to process(). In particular, never
@@ -267,17 +253,19 @@ class CFMatrix:public mpc::Plugin {
     }
     void browse(bool idle=false){
         if(browser.ready()){
-            if(staleRequest){
-                // Refresh names without changing restored parameters or loading a stale patch.
-                for(int j=0;j<19;j++)cacheLine(j,browser.lines[j].c_str());
-            }else{
-                for(int j=0;j<19;j++){
-                    const char* s=browser.lines[j].c_str();
-                    int i=0;
-                    while(i<127&&s[i]&&text[j][i].load()==(unsigned char)s[i])++i;
-                    if(i<127&&(s[i]||text[j][i].load()))show(j,s);
+            for(int j=0;j<31;j++)cacheLine(j,browser.lines[j].c_str());
+            if(!staleRequest){
+                for(int j=1;j<31;j++){
+                    bool toggle=j==1||(j>=3&&j<=12)||(j>=14&&j<=23);
+                    bool label=j==2||j==13||j==26||j==27;
+                    if(!toggle&&!label)continue;
+                    int v=toggle?int(browser.selected[j]):!getBool(Vault+j);
+                    // Do not overwrite a new touch while publishing an older snapshot.
+                    if(getInt(Vault+j)==lastNav[j]){
+                        lastNav[j]=v;
+                        put(Vault+j,v);
+                    }
                 }
-                put(Highlight,browser.row);
                 if(browser.refreshed){
                     auto& fresh=browser.images;
                     // Only install an absent system image. Never free an active board's memory.
@@ -301,55 +289,31 @@ class CFMatrix:public mpc::Plugin {
             }
             browser.release();staleRequest=false;requestDisplayUpdate();
         }
-        for(int k=0;k<(idle?12:int(std::size(keys)));k++){
+        if(!idle)for(int k=12;k<int(std::size(keys));k++){
             bool pressed=getBool(keyId(k));
             if(keys[k]==pressed)continue;
             keys[k]=pressed;
-            if(k<12){
-                enqueue(k);
-            }else{
-                int id=selectors[(k-12)/2],n=getInt(id)+(k%2?1:-1);
-                int lo=int(param(id).min),hi=int(param(id).max);
-                put(id,n<lo?hi:n>hi?lo:n);
+            int id=selectors[(k-12)/2],n=getInt(id)+(k%2?1:-1);
+            int lo=int(param(id).min),hi=int(param(id).max);
+            put(id,n<lo?hi:n>hi?lo:n);
+        }
+        int ticks=std::clamp(scrollTicks.exchange(0),-1024,1024);
+        if(ticks){
+            enqueue(0,ticks);
+            int v=getInt(Vault);
+            if(v==0||v==127){
+                scrollValue.store(64.f/127.f);
+                put(Vault,64);
             }
         }
-        using B=banks::Browser;
-        for(int k=0;k<4;k++){
-            int ticks=std::clamp(scrollTicks[k].exchange(0),-8192,8192);
-            if(!ticks)continue;
-            int rows=ticks;
-            if(k==1){
-                // Alternate 1 and 2. In reverse undo the last stride first.
-                int half=3*ticks+int(halfStep);
-                halfStep=(half%2)!=0;
-                rows=(half-int(halfStep))/2;
-            }else if(k>=2)rows*=k;
-            enqueue(B::Move,rows);
-            float v=getNormalised(Item+k);
-            if(v==0.f||v==1.f){
-                scrollValue[k].store(.5f);
-                put(Item+k,scrollMax/2);
-            }
-        }
-        for(int k=4;k<13;k++){
-            int id=Item+k,v=getInt(id);
-            if(v==lastNav[k])continue;
-            lastNav[k]=v;
-            if(id==Open)enqueue(B::Enter);
-            else if(id==Back||id==Forward)enqueue(B::History,id==Back?-1:1);
-            else enqueue(B::Place+id-Quick);
-        }
-        for(int k=0;k<6;k++){
-            int v=getInt(458+k);
-            if(lastNav[13+k]==v)continue;
-            lastNav[13+k]=v;
-            if(k<2)enqueue(B::Move,k?1:-1);
-            else enqueue(B::LibraryView+k-2);
+        for(int j=1;j<31;j++){
+            if(j==2||j==13||j==26||j==27)continue;
+            int v=getInt(Vault+j);
+            if(v!=lastNav[j]){lastNav[j]=v;enqueue(j);}
         }
         if(count&&!browser.pending()){
             auto r=pending[head];
             if(browser.request(r.cmd,r.delta)){
-                if(r.cmd==11)show(9,"SCANNING");
                 head=(head+1)%16;--count;
             }
         }
@@ -379,6 +343,7 @@ class CFMatrix:public mpc::Plugin {
             if(v==lastKeys[k])continue;
             lastKeys[k]=v;
             int n=getInt(0);
+            if((k==10||k==11)&&getBool(303)){enqueue(k==10?31:32);inputPending=true;continue;}
             if(k<10){
                 number=number*10+k;timeout=44100;
                 if(++digits==(names.size()>1000?4:3))select(number);
@@ -426,16 +391,6 @@ public:
             uint8_t bytes[126];os_unpack(MX_PRESET[n],bytes);
             append(MX_PRESET_NAME[n],bytes);
         }
-        std::string previous;
-        banks::scan(media,[&](int source,std::string file,int slot,const uint8_t* p){
-            if(patches.size()>=2100)return;
-            if(previous!=file){
-                previous=file;beginBank(source,file.substr(file.find_last_of('/')+1));
-            }
-            std::string title;
-            for(int i=0;i<8;i++)title+=char(p[i]<32?p[i]+64:p[i]<127?p[i]:' ');
-            append(title+" "+std::to_string(slot),p+8);
-        });
         if(!sounds.empty())for(int b=0;b<8;b++){
             beginBank(4,"Matrix-1000 ROM "+std::to_string(b+2));
             for(int j=0;j<100;j++){
@@ -449,7 +404,7 @@ public:
         auto add=[&](const char* label,int lo,int hi,int def){
             int i=numParams();
             auto id="c"+std::to_string(i);
-            if((i>=274&&i<=285)||(i>=Open&&i<Highlight))
+            if((i>=274&&i<=285)||(i>=438&&i<447))
                 addParam(mpc::boolParam(id.c_str(),label,false));
             else addParam(mpc::intParam(id.c_str(),label,lo,hi,def));
         };
@@ -488,17 +443,23 @@ public:
             add(label,0,scrollMax,scrollMax/2);
         for(auto key:{"Open","Back","Forward","Drives","CFMatrix","Matrix 1000","Matrix 6","User","ROM"})
             add((std::string("Files ")+key).c_str(),0,1,0);
-        add("Selection",0,8,browser.row);
+        add("Selection",0,8,0);
         for(int i=9;i<19;i++)add(("File Info "+std::to_string(i)).c_str(),0,9999,0);
         for(auto name:{"Row Up","Row Down","Library","Import Bank","Favorites","Toggle Favorite"})
             addParam(mpc::boolParam(("c"+std::to_string(numParams())).c_str(),name,false));
+        // Keep the first 464 IDs for project compatibility. The old file
+        // controls have no actions, including all previous disk writes.
+        for(int j=0;j<31;j++){
+            auto key=banks::vaultKeys[j];
+            addParam(mpc::intParam(key,key,0,j?1:127,j?int(browser.selected[j]):64));
+        }
         refreshCurves();
         for(size_t n=0;n<patches.size();n++){
             std::vector<float> vals{float(n)};
             vals.insert(vals.end(),patches[n].begin(),patches[n].end());
             addProgram(names[n].c_str(),vals);
         }
-        for(int j=0;j<19;j++)cacheLine(j,browser.lines[j].c_str());
+        for(int j=0;j<31;j++)cacheLine(j,browser.lines[j].c_str());
         mx_synth_init(&synth,nullptr,nullptr);
         reset();
         browser.listen(this,[](void* p){static_cast<CFMatrix*>(p)->idleBrowser();});
@@ -507,11 +468,11 @@ public:
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
         if(i==131)--n;
-        if((i>=286&&i<=294)||(i>=Status&&i<Status+10)){
-            int row=i>=Status?9+i-Status:i-286;
+        if(i>=Vault&&i<Vault+31){
+            int row=i-Vault;
             out.clear();
             for(auto& c:text[row]){auto ch=c.load();if(!ch)break;out+=char(ch);}
-            if(i==294&&!browser.available())out="SSD OFFLINE";
+            if(i==Vault+27&&!browser.available())out="VAULT OFFLINE";
             return true;
         }
         if(i==0&&numParams()>303&&getBool(303)){
@@ -536,13 +497,12 @@ public:
         return false;
     }
     void parameterChanged(int i,float v) override {
-        if(i>=Item&&i<Open){
-            int k=i-Item;
+        if(i==Vault){
             float raw=getNormalised(i);
-            float last=scrollValue[k].exchange(raw);
-            if(raw!=last)scrollTicks[k].fetch_add(raw>last?1:-1);
+            float last=scrollValue.exchange(raw);
+            if(raw!=last)scrollTicks.fetch_add(raw>last?1:-1);
         }
-        if((i>=458&&i<=463)||(i>=274&&i<=285)||(i>=Item&&i<Highlight))inputPending.store(true);
+        if(i>=Vault&&i<Vault+31)inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){
