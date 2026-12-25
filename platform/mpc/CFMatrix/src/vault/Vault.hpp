@@ -54,17 +54,18 @@ inline bool natural(const std::string& a, const std::string& b) {
 // Executar fora do áudio. Uma falha de leitura é comunicada por filesystem_error.
 inline Catalog scan(const fs::path& pluginDir,
                     const std::vector<std::string>& formats={"syx","mid"}) {
-    const auto root=fs::absolute(pluginDir)/"Patches";
+    const auto root=fs::absolute(pluginDir)/"DATA";
     std::set<std::string> allowed;
     for (const auto& f : formats) if (!normalize(f).empty()) allowed.insert(normalize(f));
     Catalog result;
     if (!fs::is_directory(fs::symlink_status(root))) return result;
-    Bank loose{"Patches",{}};
+    Bank loose{"DATA",{}};
     for (const auto& item : fs::directory_iterator(root)) {
         const auto status=item.symlink_status();
         const bool direct=fs::is_regular_file(status);
         if (!direct && !fs::is_directory(status)) continue;
         Bank group{item.path().filename().u8string(),{}};
+        if(normalize(group.name)=="ROMS" || group.name=="Roms")continue;
         auto add=[&](const fs::path& file) {
             auto ext=normalize(file.extension().u8string());
             if (!allowed.count(ext)) return;
@@ -79,7 +80,7 @@ inline Catalog scan(const fs::path& pluginDir,
             for (const auto& entry : fs::recursive_directory_iterator(item.path()))
                 if (fs::is_regular_file(entry.symlink_status())) add(entry.path());
         }
-        if (!group.files.empty()) result.push_back(std::move(group));
+        if (!group.files.empty() || group.name=="Favorites") result.push_back(std::move(group));
     }
     if (!loose.files.empty()) result.push_back(std::move(loose));
     for (auto& b : result)
@@ -101,7 +102,7 @@ public:
     // O catálogo pode ser criado no worker e transferido aqui na thread de controle.
     void replace(Catalog data) {
         data.erase(std::remove_if(data.begin(),data.end(),
-                  [](const Bank& b){return b.files.empty();}),data.end());
+                  [](const Bank& b){return b.files.empty() && b.name!="Favorites";}),data.end());
         const auto old=current() ? current()->path : fs::path{};
         banks=std::move(data);
         bank=patch=0;
@@ -123,7 +124,7 @@ public:
     int start(Lane l) const {return index(l)/rows*rows;}
     Lane focus() const {return side;}
     void focus(Lane l) {side=l;}
-    const File* current() const {return banks.empty()?nullptr:&banks[bank].files[patch];}
+    const File* current() const {return !size(Lane::Patches)?nullptr:&banks[bank].files[patch];}
     const Catalog& catalog() const {return banks;}
     bool choose(Lane l,int n) {
         focus(l);

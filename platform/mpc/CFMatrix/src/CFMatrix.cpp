@@ -4,6 +4,8 @@
 #endif
 #include "mpc_plugin.h"
 #include "browser.h"
+#include <memory>
+#include "endless_seq.h"
 #include <array>
 #include <cmath>
 extern "C" {
@@ -155,7 +157,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1001;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1002;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -225,7 +227,10 @@ class CFMatrix:public mpc::Plugin {
     std::atomic<unsigned> audioBlocks{0};
     unsigned observedBlocks=0,quietTicks=0;
     bool idleRestore=false;
+    #include "tracks.h"
     void syncBrowser(){
+        for(int j=0;j<6;j++)arrows[j]=getBool(524+j);
+        for(int j=0;j<9;j++)edges[j]=getBool(j<3?495+j:514+j);
         inputPending=false;
         staleRequest=browser.pending();head=count=0;
         scrollValue.store(getNormalised(Vault));
@@ -252,7 +257,11 @@ class CFMatrix:public mpc::Plugin {
         navigating.clear();
     }
     void browse(bool idle=false){
+        if(!idle)arrange();
         if(browser.ready()){
+            if(idle&&browser.completed>=36)return;
+            if(!staleRequest&&browser.completed>=36)
+                diskStatus=browser.success&&(browser.completed==36||unpackSong())?browser.completed:-1;
             for(int j=0;j<31;j++)cacheLine(j,browser.lines[j].c_str());
             if(!staleRequest){
                 for(int j=1;j<31;j++){
@@ -285,7 +294,11 @@ class CFMatrix:public mpc::Plugin {
                     put(1+j,std::clamp(v,field[j].lo,field[j].hi));
                 }
                 for(int j=0;j<8;j++)put(295+j,p[j]<32?p[j]+64:p[j]<127?p[j]:32);
-                put(303,1);digits=number=timeout=0;notifyHostParameterChanged(0);
+                put(303,1);
+                if(getBool(501)||parts[focusTrack].preset==100){
+                    parts[focusTrack].voice=p;parts[focusTrack].preset=100;put(500,100);
+                }
+                digits=number=timeout=0;notifyHostParameterChanged(0);
             }
             browser.release();staleRequest=false;requestDisplayUpdate();
         }
@@ -311,7 +324,15 @@ class CFMatrix:public mpc::Plugin {
             int v=getInt(Vault+j);
             if(v!=lastNav[j]){lastNav[j]=v;enqueue(j);}
         }
+        for(int j=0;j<(idle?3:5);j++){
+            bool v=getBool(j<3?495+j:514+j);
+            if(v!=edges[j]){edges[j]=v;enqueue(33+j,getInt(516));}
+        }
         if(count&&!browser.pending()){
+            if(idle&&pending[head].cmd>=36)return;
+            if(pending[head].cmd==36)packSong();
+            if(pending[head].cmd==33||pending[head].cmd==35)
+                browser.favorite=getBool(501)?parts[focusTrack].voice:currentVoice();
             auto r=pending[head];
             if(browser.request(r.cmd,r.delta)){
                 head=(head+1)%16;--count;
@@ -453,6 +474,18 @@ public:
             auto key=banks::vaultKeys[j];
             addParam(mpc::intParam(key,key,0,j?1:127,j?int(browser.selected[j]):64));
         }
+        add("Fav Minus",0,1,0);add("Favorites",0,1,0);add("Fav Plus",0,1,0);
+        add("Parts",1,16,1);add("Part",1,16,1);add("Part Patch",0,100,100);
+        for(auto name:{"Endless","Record","Hold","Crank"})add(name,0,1,0);
+        add("Note Value",0,6,2);add("Swing",50,75,50);add("Step Gate",10,100,80);
+        add("Direction",0,3,0);add("Pattern",0,15,0);add("Rotate",0,127,0);
+        add("Octave",0,6,3);add("Velocity",0,2,0);add("Crank Pos",0,127,0);
+        add("Root",0,127,60);add("Clock",0,221,0);add("Seq File",1,99,1);
+        for(auto name:{"Save","Load","Rest","Tie","Undo","Clear","Steps"})add(name,0,1,0);
+        for(auto name:{"Parts Down","Parts Up","Track Prev","Track Next","Sound Prev","Sound Next"})add(name,0,1,0);
+        for(int i=0;i<16;i++){
+            parts[i].voice=currentVoice();mx_synth_init(&parts[i].engine,nullptr,nullptr);
+        }
         refreshCurves();
         for(size_t n=0;n<patches.size();n++){
             std::vector<float> vals{float(n)};
@@ -467,6 +500,23 @@ public:
     ~CFMatrix() override {browser.stop();}
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
+        if(i>=495){
+            if(i==500){
+                out=names.at(n==100?0:std::clamp(n,0,99));
+                if(n==100&&partName[0].load()){out.clear();for(int j=0;j<8;j++)out+=partName[j].load();}
+            }
+            else if(i==505)out=cf::kEndlessNoteValues[std::clamp(n,0,6)].name;
+            else if(i==508)out=cf::endlessDirectionNames()[std::clamp(n,0,3)];
+            else if(i==509)out=cf::kEndlessPatterns[std::clamp(n,0,15)];
+            else if(i==511)out=std::to_string(n-3);
+            else if(i==512)out=cf::endlessVelModeNames()[std::clamp(n,0,2)];
+            else if(i==514){char b[16];cf::endlessNoteName(n,b,sizeof b);out=b;}
+            else if(i==515)out=n?std::to_string(n+19):"MPC";
+            else if(i==523)out=diskStatus<0?"FILE ERROR":diskStatus==36?"SAVED":std::to_string(lengthDisplay.load())+" STEPS";
+            else if(i>=501&&i<=504)out=n?"ON":"OFF";
+            else out=std::to_string(n);
+            return true;
+        }
         if(i==131)--n;
         if(i>=Vault&&i<Vault+31){
             int row=i-Vault;
@@ -502,7 +552,7 @@ public:
             float last=scrollValue.exchange(raw);
             if(raw!=last)scrollTicks.fetch_add(raw>last?1:-1);
         }
-        if(i>=Vault&&i<Vault+31)inputPending.store(true);
+        if(i>=Vault&&i<498)inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){
@@ -517,6 +567,8 @@ public:
     void reset() override {
         while(navigating.test_and_set())usleep(50);
         syncBrowser();
+        for(int i=0;i<16;i++){parts[i].seq.setSampleRate(44100./step);parts[i].silence();}
+        live=0;
         for(auto& slot:slots)slot.reset();
         pos=0;wet=0;
         gain=get(Level)*.01f;
@@ -539,7 +591,7 @@ public:
         dest=&synth;
         if(boot>0)boot-=ctx.numFrames;
         if(settle>0)settle-=ctx.numFrames;
-        navigation(ctx.numFrames);apply();refreshCurves();
+        navigation(ctx.numFrames);sequence(ctx);apply();refreshCurves();
         cfg.arp.bpm=std::clamp(int(ctx.transport.tempoValid?ctx.transport.bpm+.5:120),40,240);
         cfg.arp.mode=getInt(Mode);cfg.arp.range=getInt(Range);cfg.arp.div=getInt(Div);
         cfg.arp.gate=getInt(Gate);cfg.arp.latch=getInt(Latch);
@@ -561,7 +613,8 @@ public:
         const float pitch=age*get(205)*.01f,filter=age*get(206)*.01f,comp=get(204);
         const float body=get(207)*.01f,drive=get(208)*.01f;
         for(int i=0;i<ctx.numFrames;i++){
-            while(ev<ctx.numMidiEvents&&ctx.midi[ev].sampleOffset<=i){
+            if(live)dispatch(i);
+            while(!live&&ev<ctx.numMidiEvents&&ctx.midi[ev].sampleOffset<=i){
                 auto& e=ctx.midi[ev++];
                 if(e.isProgramChange()){select(e.data[1]);apply();}
                 else if(e.status()<240)pf_midi(&perf,e.status(),e.data[1]&127,e.data[2]&127);
@@ -573,7 +626,7 @@ public:
                 synth.body+=(body-synth.body)*.05f;
                 synth.drive+=(drive-synth.drive)*.05f;
                 if(pos==128){runEffects();pos=0;}
-                pf_run(&perf,32);mx_synth_render(&synth,block,32);cursor-=32;
+                pf_run(&perf,32);mx_synth_render(&synth,block,32);if(live)mixParts();cursor-=32;
                 std::copy_n(block,32,in+pos);pos+=32;
             }
             gain+=(vol-gain)*.002f;

@@ -32,10 +32,10 @@ public:
     bool refresh() {
         try {
             ui.replace(scan(plugin,extensions));
-            status=ui.current()?"":"Patches / Nenhum arquivo compatível";
+            status=ui.current()?"":"DATA / Nenhum arquivo compatível";
             return true;
         } catch (const fs::filesystem_error&) {
-            status="Falha ao ler Patches";
+            status="Falha ao ler DATA";
             return false;
         }
     }
@@ -76,8 +76,8 @@ public:
         if (key=="spv_page") return n ? "PAGE "+number(1+ui.index(l)/10)+"/"+number((n+9)/10) : "PAGE 00/00";
         if (key=="spv_path") {
             if (!status.empty()) return status;
-            if (!ui.current()) return "Patches / —";
-            return "Patches / "+ui.catalog()[ui.index(Lane::Banks)].name+" / "+
+            if (!ui.current()) return "DATA / —";
+            return "DATA / "+ui.catalog()[ui.index(Lane::Banks)].name+" / "+
                     ui.current()->name+"."+ui.current()->extension;
         }
         const bool on=key.size()>3 && key.compare(key.size()-3,3,"_on")==0;

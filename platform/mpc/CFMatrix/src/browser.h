@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
+#include <fstream>
 #include "banks.h"
 #include "vault/Controls.hpp"
 #include <atomic>
@@ -56,8 +57,65 @@ class Browser {
         }
         if(failed)lines[27]="Erro ao carregar / "+lines[27];
     }
+    void disk(int c){
+        namespace fs=std::filesystem;
+        if(plugin.empty())return;
+        auto root=fs::absolute(plugin)/"DATA";
+        if(!fs::is_directory(fs::symlink_status(root)))return;
+        if(c>=36){
+            auto path=root/("Sequence-"+std::to_string(amount)+".cfs");
+            if(c==36){
+                auto tmp=path.string()+".tmp";
+                auto f=fopen(tmp.c_str(),"wbx");
+                if(!f)return;
+                bool ok=fwrite(song.data(),1,song.size(),f)==song.size();
+                success=!fclose(f)&&ok&&!rename(tmp.c_str(),path.c_str());
+                if(!success)unlink(tmp.c_str());
+            }else if(fs::is_regular_file(fs::symlink_status(path))&&fs::file_size(path)<=40000){
+                std::ifstream f(path,std::ios::binary);
+                song.resize(fs::file_size(path));
+                success=bool(f.read((char*)song.data(),song.size()));
+            }
+            return;
+        }
+        auto dir=root/"Favorites";
+        fs::create_directory(dir);
+        if(!fs::is_directory(fs::symlink_status(dir)))return;
+        if(c!=34){
+            Bytes b{240,16,6,1,0};
+            int sum=0;std::string name;
+            for(auto v:favorite){
+                if(b.size()<21){int c=v<32?v+64:v;name+=isalnum(c)?char(c):'_';}
+                sum+=v;b.push_back(v&15);b.push_back(v>>4);
+            }
+            b.push_back(sum&127);b.push_back(247);
+            auto path=dir/(name+"-"+std::to_string(crc32(b))+".syx");
+            if(fs::is_regular_file(fs::symlink_status(path))){
+                std::ifstream f(path,std::ios::binary);
+                Bytes check(b.size());
+                if(fs::file_size(path)!=b.size()||!f.read((char*)check.data(),check.size())||check!=b)return;
+                if(c==33)fs::remove(path);
+            }else if(c==35){
+                auto f=fopen(path.c_str(),"wbx");if(!f)return;
+                bool ok=fwrite(b.data(),1,b.size(),f)==b.size();
+                if(fclose(f)||!ok){unlink(path.c_str());return;}
+            }else return;
+        }
+        success=controls.refresh();
+        if(c==34||c==33)for(int i=0;i<vault.size(spv::Lane::Banks);i++)
+            if(vault.catalog()[i].name=="Favorites"){
+                vault.choose(spv::Lane::Banks,i);vault.focus(spv::Lane::Patches);break;
+            }
+    }
     void handle(int c){
         loaded=refreshed=failed=false;
+        completed=c;success=false;
+        if(c>=33){
+            try{disk(c);}catch(...){success=false;}
+            publish();
+            if(c<36)lines[27]=success?(c==35?"FAV + OK":c==33?"FAV - OK":"DATA / Favorites"):"FAVORITES ERROR";
+            return;
+        }
         if(c==31||c==32){
             if(programs.empty())return;
             slot=(slot+(c==31?programs.size()-1:1))%programs.size();
@@ -94,10 +152,13 @@ public:
     bool selected[31]{};
     bool loaded=false,refreshed=false;
     Images images;
-    Voice voice{};
+    Voice voice{},favorite{};
+    Bytes song;
+    int completed=-1;
+    bool success=false;
     explicit Browser(std::string location):plugin(std::move(location)),
         controls(vault,plugin.empty()?"/":plugin,{"syx","mid","midi"}){
-        if(!plugin.empty())controls.refresh();
+        song.reserve(40000);if(!plugin.empty())controls.refresh();
         publish();
         started=pthread_create(&thread,nullptr,run,this)==0;
     }

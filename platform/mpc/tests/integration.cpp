@@ -8,6 +8,7 @@
 int main(int argc,char** argv){
     assert(argc==2);
     std::filesystem::current_path(argv[1]);
+    std::filesystem::create_directories("DATA/Roms");
     for(auto dir:{"Matrix-1000","Matrix-6","User","ROM"})std::filesystem::create_directory(dir);
     std::vector<uint8_t> file{240,16,6,1,0};
     uint8_t p[134]={};os_unpack(MX_PRESET[1],p+8);
@@ -16,23 +17,23 @@ int main(int argc,char** argv){
     file.push_back(sum&127);file.push_back(247);
     for(auto path:{"Matrix-1000/one.SYX","Matrix-1000/two.syx","Matrix-6/Six.SYX","User/my.syx","legacy.SYX"})
         std::ofstream(path,std::ios::binary).write((char*)file.data(),file.size());
-    std::ofstream("ROM/OS111.bin",std::ios::binary).write(std::string(32768,0).data(),32768);
+    std::ofstream("DATA/Roms/OS111.bin",std::ios::binary).write(std::string(32768,0).data(),32768);
     std::vector<uint8_t> image(65536);
     for(int k=0;k<8;k++)memcpy(&image[8192*k],MX_PRESET,8000);
-    std::ofstream("ROM/PATCH.bin",std::ios::binary).write((char*)image.data(),image.size());
+    std::ofstream("DATA/Roms/PATCH.bin",std::ios::binary).write((char*)image.data(),image.size());
     setenv("MPC_PLUGIN_FOLDER",argv[1],1);
     namespace fs=std::filesystem;
-    fs::create_directories("Patches/Empty");
+    fs::create_directories("DATA/Empty");
     for(int i=1;i<=12;i++){
-        auto bank="Patches/Bank"+std::to_string(i);
+        auto bank="DATA/Bank"+std::to_string(i);
         fs::create_directories(bank);
         for(int j=1;j<=(i==1?12:1);j++)
             std::ofstream(bank+"/Pad"+std::to_string(j)+".SyX",std::ios::binary).write((char*)file.data(),file.size());
     }
-    std::ofstream("Patches/Bank2/bad.mid")<<"invalid";
+    std::ofstream("DATA/Bank2/bad.mid")<<"invalid";
     std::vector<uint8_t> midi={'M','T','h','d',0,0,0,6,0,0,0,1,0,96,'M','T','r','k',0,0,1,26,0,240,130,18};
     midi.insert(midi.end(),file.begin()+1,file.end());midi.insert(midi.end(),{0,255,47,0});
-    std::ofstream("Patches/Bank2/Real.MID",std::ios::binary).write((char*)midi.data(),midi.size());
+    std::ofstream("DATA/Bank2/Real.MID",std::ios::binary).write((char*)midi.data(),midi.size());
     auto named=[&](const char* name){
         int sum=0;
         memcpy(p,name,8);
@@ -40,12 +41,12 @@ int main(int argc,char** argv){
         file[273]=sum&127;return file;
     };
     {
-        std::ofstream duo("Patches/Bank1/Pad2.SyX",std::ios::binary);
+        std::ofstream duo("DATA/Bank1/Pad2.SyX",std::ios::binary);
         for(auto name:{"MY PATCH","NY PATCH"}){auto data=named(name);duo.write((char*)data.data(),data.size());}
     }
     auto snapshot=[](){
         std::map<std::string,std::string> data;
-        for(auto& f:fs::recursive_directory_iterator("Patches"))
+        for(auto& f:fs::recursive_directory_iterator("DATA"))
             if(f.is_regular_file()){std::ifstream in(f.path(),std::ios::binary);data[f.path()]=std::string(std::istreambuf_iterator<char>(in),{});}
         return data;
     };
@@ -85,8 +86,29 @@ int main(int argc,char** argv){
     click(488);waitFor(466,"11 / 12");
     click(489);waitFor(466,"12 / 12");
     assert(snapshot()==before);
-    std::ofstream("Patches/Test.syx",std::ios::binary).write((char*)file.data(),file.size());
+    std::ofstream("DATA/Test.syx",std::ios::binary).write((char*)file.data(),file.size());
     click(492);waitFor(466," / 13");
+    click(497);waitFor(491,"FAV + OK");
+    click(496);waitFor(491,"Favorites");waitFor(477,"01 / 01");
+    click(478);waitFor(491,".SYX");
+    click(495);waitFor(491,"FAV - OK");
+    assert(fs::is_empty("DATA/Favorites"));
+    step(498,16);step(501,1);step(502,1);
+    auto note=[&](bool on){
+        auto e=on?mpc::MidiEvent::noteOn(0,60,100):mpc::MidiEvent::noteOff(0,60);
+        ctx.midi=&e;ctx.numMidiEvents=1;a.process(ctx);ctx.numMidiEvents=0;ctx.midi=nullptr;
+    };
+    for(int i=1;i<=16;i++){
+        step(499,i);step(500,i-1);note(true);note(false);
+        assert(a.displayText(523)=="1 STEPS");
+    }
+    step(502,0);click(517);waitFor(523,"SAVED");
+    click(522);waitFor(523,"0 STEPS");click(518);waitFor(523,"1 STEPS");
+    for(int i=1;i<=16;i++){step(499,i);assert(a.getInt(500)==i-1);}
+    note(true);float peak=0;
+    for(int i=0;i<100;i++){a.process(ctx);for(float f:left){assert(std::isfinite(f));peak=std::max(peak,std::abs(f));}}
+    assert(peak>0.0001f);note(false);step(501,0);
+    std::cout<<"PASS: favorite SYX roundtrip, 16 parts, record, save, clear, load and nonzero output\n";
     std::cout<<"PASS: natural sort, both lists, focus, page, encoder, invalid file, SYX/MID, multi-program, refresh and unchanged source files\n";
     const int ids[]={
 #include "../CFMatrix/src/selectors.h"

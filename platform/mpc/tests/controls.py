@@ -28,8 +28,8 @@ for tab in tabs:
             used.add(i)
     for n,i in enumerate(ids):
         if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
-assert set(ids)-used=={253} and set(range(464,495))<=used and set(range(1,159))<=used
-assert len(params)==495 and len(tabs)==21 and len(ids)==65
+assert set(ids)-used=={253} and set(range(464,530))<=used and set(range(1,159))<=used
+assert len(params)==530 and len(tabs)==22 and len(ids)==65
 print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)
 assert tabs[5]['tabName']=='VAULT' and not any(t['tabName'] in ('FILES','SSD') for t in tabs)
 vault=tabs[5]['componentDefinition']['componentsData']
@@ -45,4 +45,4 @@ assert buttons[29]==(487,435,57,48) and buttons[30]==(552,435,57,48)
 assert buttons[24]==(487,499,57,48) and buttons[25]==(552,499,57,48)
 assert buttons[1]==(485,198,126,37) and buttons[28]==(1060,568,188,44)
 assert not (set(range(458,464))&used)
-print('PASS: single VAULT, original kit geometry, 31 bindings, Q-Link 13, no write actions')
+print('PASS: single VAULT, original kit geometry, 31 bindings, Q-Link 13, favorites')

@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Included in CFMatrix. Parameter IDs 495..523 extend the 1.0.1 map.
+using Voice=std::array<uint8_t,134>;
+struct Part {
+    cf::EndlessSeq seq;
+    mx_synth_t engine{};
+    Voice voice{};
+    uint8_t knobs[11]={2,50,80,0,0,0,3,0,0,60,0};
+    int preset=100,n=0,next=0;
+    mpc::MidiEvent events[1024];
+    bool awake=false;
+    void silence(){
+        seq.resetPlayback();awake=false;
+        mx_machine_init(&engine.m,nullptr,nullptr);
+        os_ram_power_on(&engine.m);
+        memcpy(engine.m.ram+OS_EDIT,voice.data(),134);
+        mx_synth_start(&engine);
+    }
+};
+std::unique_ptr<Part[]> parts{new Part[16]};
+int focusTrack=0,live=0;
+bool arrows[6]{};
+std::atomic<char> partName[9]{};
+bool edges[9]{};
+std::atomic<int> lengthDisplay{0},diskStatus{0};
+Voice currentVoice(){
+    Voice v{};
+    for(int j=0;j<8;j++){
+        int c=getBool(303)?getInt(295+j):j<int(names[getInt(0)].size())?names[getInt(0)][j]:32;
+        v[j]=c>=64&&c<=95?c-64:c;
+    }
+    for(int j=0;j<126;j++)v[8+j]=getInt(1+j);
+    return v;
+}
+void showTrack(){
+    auto& p=parts[focusTrack];
+    put(499,focusTrack+1);put(500,p.preset);
+    for(int j=0;j<11;j++)put(505+j,p.knobs[j]);
+}
+void packSong(){
+    auto& b=browser.song;b.clear();
+    b.insert(b.end(),{'C','F','S',1,uint8_t(getInt(498)),uint8_t(focusTrack),uint8_t(getInt(503)),uint8_t(getInt(504))});
+    for(int i=0;i<16;i++){
+        auto& p=parts[i];
+        b.push_back(p.preset);
+        b.insert(b.end(),p.voice.begin(),p.voice.end());
+        b.insert(b.end(),p.knobs,p.knobs+11);
+        p.seq.save(b);
+    }
+}
+bool unpackSong(){
+    auto& b=browser.song;
+    if(b.size()<8||memcmp(b.data(),"CFS\1",4)||!b[4]||b[4]>16||b[5]>=b[4])return false;
+    size_t off[16],k=8;
+    for(auto& o:off){
+        o=k;
+        if(k+151>b.size()||b[k]>100||memcmp(b.data()+k+146,"END\1",4)||b[k+150]>128)return false;
+        for(int j=0;j<11;j++)if(b[k+135+j]<param(505+j).min||b[k+135+j]>param(505+j).max)return false;
+        k+=151+14*b[k+150];
+    }
+    if(k!=b.size())return false;
+    for(int i=0;i<16;i++){
+        auto& p=parts[i];auto d=b.data()+off[i];
+        p.preset=*d;memcpy(p.voice.data(),d+1,134);memcpy(p.knobs,d+135,11);
+        p.silence();p.seq.load(d+146,b.size()-off[i]-146);
+    }
+    put(498,b[4]);focusTrack=b[5];put(502,0);put(503,b[6]);put(504,b[7]);showTrack();
+    return true;
+}
+void arrange(){
+    for(int j=0;j<6;j++){
+        bool v=getBool(524+j);
+        if(arrows[j]==v)continue;
+        arrows[j]=v;
+        int id=498+j/2,hi=id==499?getInt(498):int(param(id).max),lo=int(param(id).min);
+        int n=getInt(id)+(j%2?1:-1);
+        put(id,n>hi?lo:n<lo?hi:n);
+    }
+    int t=std::min(getInt(499),getInt(498))-1;
+    if(t!=focusTrack||getInt(499)!=t+1){focusTrack=t;showTrack();}
+    auto& p=parts[t];
+    for(int j=0;j<11;j++)p.knobs[j]=getInt(505+j);
+    int choice=getInt(500);
+    if(p.preset!=choice){
+        p.preset=choice;
+        if(choice==100)p.voice=currentVoice();
+        else{
+            for(int j=0;j<126;j++)p.voice[8+j]=uint8_t(int(patches[choice][j]));
+            for(int j=0;j<8;j++)p.voice[j]=j<int(names[choice].size())?names[choice][j]&63:32;
+        }
+    }
+}
+void sequence(mpc::ProcessContext& ctx){
+    bool tap[4];
+    for(int j=0;j<4;j++){
+        bool v=getBool(519+j);tap[j]=v!=edges[5+j];edges[5+j]=v;
+        if(tap[j])diskStatus=0;
+    }
+    for(int j=0;j<8;j++){
+        auto c=parts[focusTrack].voice[j];partName[j]=c<32?c+64:c<127?c:32;
+    }
+    int tracks=getBool(501)?getInt(498):0;
+    for(int i=tracks;i<live;i++)parts[i].silence();
+    live=tracks;
+    for(int i=0;i<16;i++){
+        auto& p=parts[i];auto a=p.knobs;
+        bool selected=i==focusTrack;
+        cf::EndlessSettings s;
+        s.enabled=i<live;s.rec=s.enabled&&selected&&getBool(502);
+        s.hold=getBool(503);s.crank=getBool(504);
+        s.noteValue=a[0];s.swing=a[1]*.01f;s.gate=a[2]*.01f;s.direction=a[3];s.pattern=a[4];
+        s.rotate=a[5];s.octave=int(a[6])-3;s.velMode=a[7];s.crankPos=a[8];s.root=a[9];s.clockBpm=a[10]?a[10]+19:0;
+        s.addRest=selected&&tap[0];s.addTie=selected&&tap[1];s.undo=selected&&tap[2];s.clear=selected&&tap[3];
+        bool feed=s.enabled&&(selected||p.seq.length()>0);
+        p.next=0;
+        p.n=p.seq.process(s,ctx.transport,ctx.numFrames,ctx.midi,feed?ctx.numMidiEvents:0,p.events,1024);
+        if(selected&&lengthDisplay.exchange(p.seq.length())!=p.seq.length()){diskStatus=0;requestDisplayUpdate();}
+        if(s.enabled){
+            auto edit=p.engine.m.ram+OS_EDIT;
+            memcpy(edit,p.voice.data(),134);
+            for(int j=0;j<126;j++){
+                int v=field[j].lo<0?int(int8_t(edit[j+8])):edit[j+8];
+                edit[j+8]=uint8_t(std::clamp(v,field[j].lo,field[j].hi));
+            }
+        }
+    }
+}
+void dispatch(int sample){
+    for(int i=0;i<live;i++){
+        auto& p=parts[i];
+        while(p.next<p.n&&p.events[p.next].sampleOffset<=sample){
+            auto& e=p.events[p.next++];
+            if(e.isNoteOn())p.awake=true;
+            if(e.status()<240&&!e.isProgramChange()){dest=&p.engine;send(e.status(),e.data[1],e.data[2]);}
+        }
+    }
+    dest=&synth;
+}
+void mixParts(){
+    for(int i=0;i<live;i++){
+        auto& p=parts[i];if(!p.awake)continue;
+        auto& e=p.engine;
+        e.vintage=synth.vintage;e.vintage_filter=synth.vintage_filter;
+        e.body=synth.body;e.drive=synth.drive;e.res_comp=synth.res_comp;
+        float tmp[32];mx_synth_render(&e,tmp,32);
+        for(int j=0;j<32;j++)block[j]+=tmp[j]/std::sqrt(float(live));
+    }
+}

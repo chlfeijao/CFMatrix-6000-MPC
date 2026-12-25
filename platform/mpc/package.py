@@ -15,14 +15,13 @@ out=Path(sys.argv[1] if len(sys.argv)>1 else '.').resolve()
 archive=out/f'CFMatrix-{version}-MPC.zip'
 with ZipFile(archive,'w',ZIP_DEFLATED) as z:
  for p in sorted(folder.rglob('*')):
-  if p.is_file() and "Patches" not in p.relative_to(folder).parts:z.write(p,'VST2 Plugins/'+str(p.relative_to(folder.parent)))
- z.writestr('CFMatrix/ROM/',b'')
- z.writestr('VST2 Plugins/'+folder.name+'/Patches/',b'')
- z.write(root/'platform/mpc/README.md','CFMatrix-101-Guia.md')
+  if p.is_file() and not {"DATA","Patches"}.intersection( p.relative_to(folder).parts):z.write(p,'VST2 Plugins/'+str(p.relative_to(folder.parent)))
+ for d in ["Roms","Matrix-1000","Matrix-6","User","Favorites"]:z.writestr("VST2 Plugins/"+folder.name+"/DATA/"+d+"/",b"")
+ z.write(root/'platform/mpc/README.md','CFMatrix-102-Guia.md')
  z.write(root/'AVISO-LEGAL.md','AVISO-LEGAL.md')
- report=out/'CFMatrix-101-Testes.txt'
+ report=out/'CFMatrix-102-Testes.txt'
  if report.exists():z.write(report,report.name)
- for p in ['platform/mpc/vault/LICENSE-original','third_party/mpc-plugin-sdk/tools/fonts/OFL-Roboto.txt','third_party/mpc-plugin-sdk/tools/fonts/OFL-TitilliumWeb.txt','app/web/fonts/OFL.txt','LICENSE','LICENSING.md','third_party/mpc-plugin-sdk/LICENSE','platform/mpc/infekt/LICENSE-ADDITIONAL-PERMISSION.md','platform/mpc/infekt/LICENSE-GPL-3.0']:
+ for p in ['platform/mpc/LICENSE-ENDLESS','platform/mpc/vault/LICENSE-original','third_party/mpc-plugin-sdk/tools/fonts/OFL-Roboto.txt','third_party/mpc-plugin-sdk/tools/fonts/OFL-TitilliumWeb.txt','app/web/fonts/OFL.txt','LICENSE','LICENSING.md','third_party/mpc-plugin-sdk/LICENSE','platform/mpc/infekt/LICENSE-ADDITIONAL-PERMISSION.md','platform/mpc/infekt/LICENSE-GPL-3.0']:
   z.write(root/p,'Licencas/'+p)
 with ZipFile(archive) as z:assert z.testzip() is None
 print(archive)

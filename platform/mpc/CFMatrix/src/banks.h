@@ -124,6 +124,13 @@ struct Storage {
         }
     }
     explicit Storage(std::string plugin={}){
+#ifndef CFM_TEST_MOUNTS
+#ifdef CFM_TEST_VOLUME
+        plugin=CFM_TEST_VOLUME;
+#endif
+        if(!plugin.empty())folders.push_back(plugin+"/DATA");
+        return;
+#endif
 #ifdef CFM_TEST_VOLUME
         drives.push_back(CFM_TEST_VOLUME);
         folders.push_back(CFM_TEST_VOLUME);
@@ -199,7 +206,7 @@ struct Images {
         os.clear();patch.clear();invalidOS=invalidPatch=zip=false;
         Bytes b;
         for(auto& folder:storage.folders){
-            auto dir=child(folder,"ROM");if(dir.empty())continue;
+            auto dir=child(folder,"Roms");if(dir.empty())continue;
             // Known filenames remain usable with search-only directory permissions.
             auto files=entries(dir);
             files.insert(files.begin(),{dir+"/OS111.bin",dir+"/PATCH.bin"});

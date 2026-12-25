@@ -30,3 +30,7 @@ The MPC adaptation changes voice initialization, oscillator and filter variation
 ### Synth Patch Vault Kit v1.1
 
 The VAULT tab uses the catalog and controls headers and artwork supplied by Carlos H L Feijão / Synth Patch Vault. CFMatrix generates its native controls with its MPC skin generator. The kit's reference component templates and parameter table are omitted. The kit credits Nuked-SC55 (nukeykt) and juce-jv880 (giulioz). The [original notice](platform/mpc/vault/LICENSE-original) is retained for that reference material, including its commercial use restrictions and source distribution conditions.
+
+### ENDLESS
+
+The MIDI step sequencer in `platform/mpc/CFMatrix/src/endless_seq.h` comes from CFSample-Suite, Synth Patch Vault / Carlos H L Feijão, version 1.2.0 (MIT). See [MIT terms](platform/mpc/LICENSE-ENDLESS). CFMatrix adds 16-part playback, storage, routing and controls under GPL-3.0-only.

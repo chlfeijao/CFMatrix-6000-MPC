@@ -1,12 +1,12 @@
-# CFMatrix 6000 Heritage · 1.0.1
+# CFMatrix 6000 Heritage · 1.0.2
 
-Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 21 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
+Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
 ## Instalação e atualização
 
 1. Salve uma cópia do projeto e guarde a pasta da versão anterior fora de VST2 Plugins. O identificador CfM6 foi mantido. Evite duas versões ativas.
 2. Descompacte o pacote MPC. Copie a pasta `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000` para o mesmo caminho na raiz da mídia, preservando os demais plugins. O arquivo plugin.json deve estar diretamente nessa pasta.
-3. Mescle a pasta CFMatrix do pacote com a pasta de dados da mídia. Preserve todos os seus arquivos. Não é necessário ter ROMs ou bancos externos para tocar.
+3. Preserve DATA dentro do plugin, inclusive os arquivos de sequência.
 4. Em Preferences → Enhancements (Beta), habilite Enable Enhancements e External Plugin Support. Insira a mídia e procure CFMatrix 6000 em External Plugins. Se necessário, reinicie a MPC.
 5. Comece com 000 GOLDWALL. Confira a presença de VINTAGE ao lado de FILES. Para retornar à versão anterior, feche o projeto e recoloque a pasta antiga com a MPC desligada.
 
@@ -41,18 +41,32 @@ A entrada do rack é mono. Os efeitos produzem dois canais. O processamento trab
 A aba **VAULT** do Synth Patch Vault Kit v1.1 substitui as páginas FILES e SSD. A interface mantém as duas listas de dez linhas do kit, com as cores do CFMatrix e a logo no rodapé.
 
 1. Faça backup da versão anterior e dos bancos antes de atualizar. Instale a pasta do plugin em `VST2 Plugins`.
-2. No computador, copie os arquivos para `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000/Patches/`. Use uma pasta por banco, por exemplo `Patches/Matrix-1000/MATRIX0.SYX`. Arquivos soltos aparecem no banco Patches.
+2. No computador, copie os arquivos para `VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000/DATA/`. Use uma pasta por banco, por exemplo `DATA/Matrix-1000/MATRIX0.SYX`. Arquivos soltos aparecem no banco DATA.
 3. Abra **VAULT** ou toque em **FILES** no painel inicial. Toque em **RECARREGAR** após alterar a pasta. Selecione o banco à esquerda e o arquivo à direita. Use o seletor de foco, as setas ou o Q-Link 13 em modo Screen.
 4. Cada arquivo SYX, MID ou MIDI ocupa uma linha. Em arquivos com vários programas, use **− / +** no painel inicial para percorrer os timbres. O limite é de 2 MiB por arquivo.
 
-A VAULT funciona somente para leitura. As pastas antigas em `CFMatrix` e a biblioteca .cfb/.cfp não são indexadas. Preserve os originais e copie os SYX ou MID para Patches. As ROMs opcionais continuam em `CFMatrix/ROM` na raiz da mídia.
+## Favoritos e migração para DATA
+
+Copie os bancos da antiga pasta `Patches` para `DATA` dentro da pasta do plugin. Copie as ROMs opcionais da antiga `CFMatrix/ROM` para `DATA/Roms`, inclusive OS111.bin. Guarde um backup. A atualização não move arquivos pessoais.
+
+**FAV +** salva um SYX individual em `DATA/Favorites`. **FAVORITES** abre a pasta, inclusive vazia. Selecione um timbre antes de tocar em **FAV −**. A remoção confere nome e conteúdo da cópia criada pelo plugin. Alterar o timbre ou renomear o arquivo pode impedir a remoção. Com ENDLESS ligado, os favoritos usam o timbre da pista selecionada.
+
+## ENDLESS
+
+1. Ligue **SEQ**, selecione de 1 a 16 pistas em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
+2. Ligue **REC**. Solte todas as teclas para concluir cada nota ou acorde de até seis notas. Cada pista aceita até 128 passos. REST insere pausa, TIE prolonga e UNDO desfaz o último passo. C1, C#1 e D1 acionam essas funções na gravação. CLEAR limpa a pista atual.
+3. Desligue REC e toque a nota ROOT para disparar as pistas na altura gravada. Outras notas transpõem. HOLD mantém a execução. CRANK permite avançar manualmente com CRANK POS. CLOCK em MPC acompanha a grade com o transporte em execução. Arraste para escolher andamento próprio.
+4. Arraste o número de **SEQ FILE** para selecionar um dos 99 arquivos. **SAVE** substitui a sequência desse número em `DATA/Sequence-N.cfs`. **LOAD** recupera as pistas, timbres e ajustes. Use SAVE antes de fechar o projeto. Preserve os arquivos CFS junto com os bancos.
+
+A reprodução usa um motor nativo de seis vozes por pista acionada, com efeitos compartilhados. O modo OS ROM vale para o instrumento principal. A carga aumenta com o número de pistas e os efeitos. Comece com uma ou duas pistas e volume baixo. Os testes de 16 pistas ocorreram em computador, sem medição de desempenho no MPC Key 61.
+
 
 ## ROMs opcionais
 
 No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interruptores são independentes. Deixe ambos desligados para trabalhar somente com o motor nativo e SYX/MID. Troque de modo com as teclas soltas e o transporte parado, pois a placa emulada é reiniciada.
 
-- OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `CFMatrix/ROM` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
-- PATCH ROM usa `CFMatrix/ROM/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use os índices 100 a 899 no teclado numérico para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
+- OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `DATA/Roms` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
+- PATCH ROM usa `DATA/Roms/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use os índices 100 a 899 no teclado numérico para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
 - MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. Ligue os interruptores na subaba ROM.
 - RECARREGAR na VAULT permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN), crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
 
@@ -60,7 +74,7 @@ No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interr
 
 O teste de referência usa GOLDWALL, nota MIDI 36, velocidade 95, corte 120, FM, pressão, acompanhamento de teclado e ENV 1 do VCF zerados. Em ressonâncias 0 e 48, a queda medida passou de 6,78 para 0,01 dB RMS com RES COMP. No valor 63 houve aumento de 0,32 dB. Não há comparação calibrada com o instrumento físico.
 
-O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta seis textos abaixo de 22 px e 22 controles menores que 48 × 48 px. Mantivemos as dimensões do kit. Confira leitura, toque e encoder no teclado físico.
+O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta cinco textos abaixo de 22 px e 22 controles menores que 48 × 48 px. Mantivemos as dimensões do kit. Confira leitura, toque e encoder no teclado físico.
 
 ## Compilação a partir da raiz do código
 
