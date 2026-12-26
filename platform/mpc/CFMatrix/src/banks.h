@@ -102,6 +102,31 @@ inline bool soundFile(const std::string& p){
     auto ext=strrchr(p.c_str(),'.');
     return ext&&(!strcasecmp(ext,".syx")||!strcasecmp(ext,".mid")||!strcasecmp(ext,".midi"));
 }
+// Resolve the instance directory first. Some hosts load a cached VST copy.
+inline std::string resolvePlugin(std::string path){
+    while(path.size()>1&&path.back()=='/')path.pop_back();
+    auto candidate=path;
+    for(int i=0;i<4&&!candidate.empty()&&candidate!="/"&&candidate!=".";i++){
+        if(!child(candidate,"DATA").empty())return candidate;
+        candidate=parent(candidate);
+    }
+    std::vector<std::string> roots;
+    for(auto parentDir:{"/media","/mnt","/run/media"}){
+        for(auto& dir:entries(parentDir)){
+            roots.push_back(dir);
+            if(!strcmp(parentDir,"/run/media"))
+                for(auto& volume:entries(dir))roots.push_back(volume);
+        }
+    }
+    std::string found;
+    for(auto& root:roots){
+        auto dir=root+"/VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000";
+        if(child(dir,"DATA").empty())continue;
+        if(!found.empty())return path; // Never write to an ambiguous fallback.
+        found=dir;
+    }
+    return found.empty()?path:found;
+}
 struct Storage {
     std::vector<std::string> drives,folders;
     void add(const std::string& path){
@@ -128,7 +153,7 @@ struct Storage {
 #ifdef CFM_TEST_VOLUME
         plugin=CFM_TEST_VOLUME;
 #endif
-        if(!plugin.empty())folders.push_back(plugin+"/DATA");
+        if(!plugin.empty()){auto data=child(plugin,"DATA");if(!data.empty())folders.push_back(data);}
         return;
 #endif
 #ifdef CFM_TEST_VOLUME

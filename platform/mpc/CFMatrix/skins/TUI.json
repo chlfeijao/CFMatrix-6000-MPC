@@ -829,130 +829,6 @@
                     }
                 },
                 {
-                    "key": "endKnob",
-                    "value": {
-                        "version": 2,
-                        "actions": [
-                            {
-                                "version": 1,
-                                "onAction": "Mouse Down",
-                                "handler": "Q-Link",
-                                "handleName": "Data",
-                                "additionalData": ""
-                            }
-                        ],
-                        "backgroundData": {
-                            "version": 1,
-                            "focussed": {
-                                "version": 1,
-                                "colour": "00000000",
-                                "image": ""
-                            },
-                            "unfocussed": {
-                                "version": 1,
-                                "colour": "00000000",
-                                "image": ""
-                            }
-                        },
-                        "ignoreMousePresses": false,
-                        "disableCoarseDataWheel": false,
-                        "componentsData": [
-                            {
-                                "version": 2,
-                                "componentData": {
-                                    "version": 1,
-                                    "name": "focus",
-                                    "type": "Focus",
-                                    "data": {
-                                        "version": 1,
-                                        "backgroundColour": "19ffffff",
-                                        "outlineColour": "ff589ef2",
-                                        "backgroundInset": 4.0,
-                                        "outlineThickness": 1.0
-                                    }
-                                },
-                                "handle remapping": {
-                                    "version": 1,
-                                    "map": []
-                                },
-                                "bounds": {
-                                    "version": 1,
-                                    "acceptsHWFocus": "No",
-                                    "showWhenDataModelInvalid": "Show",
-                                    "whenVisible": "WhenFocussed",
-                                    "boundsType": "Absolute",
-                                    "bounds": "0 0 196 140"
-                                }
-                            },
-                            {
-                                "version": 2,
-                                "componentData": {
-                                    "version": 1,
-                                    "name": "knob",
-                                    "type": "Knob",
-                                    "data": {
-                                        "version": 2,
-                                        "knobType": "FilmStrip",
-                                        "filmStrip": "dial.png",
-                                        "numFrames": 64,
-                                        "invert": false,
-                                        "handleName": "Data"
-                                    }
-                                },
-                                "handle remapping": {
-                                    "version": 1,
-                                    "map": []
-                                },
-                                "bounds": {
-                                    "version": 1,
-                                    "acceptsHWFocus": "No",
-                                    "showWhenDataModelInvalid": "Show",
-                                    "whenVisible": "Always",
-                                    "boundsType": "Absolute",
-                                    "bounds": "48 0 100 100"
-                                }
-                            },
-                            {
-                                "version": 2,
-                                "componentData": {
-                                    "version": 1,
-                                    "name": "value",
-                                    "type": "Label",
-                                    "data": {
-                                        "version": 1,
-                                        "textStyle": {
-                                            "version": 1,
-                                            "font": {
-                                                "version": 1,
-                                                "name": "Titillium Web",
-                                                "style": "Bold",
-                                                "height": 27.0
-                                            },
-                                            "colour": "fff7f2e5",
-                                            "justification": "horizontallyCentred verticallyCentred",
-                                            "case": "Original"
-                                        },
-                                        "type": "Value",
-                                        "handleName": "Data"
-                                    }
-                                },
-                                "handle remapping": {
-                                    "version": 1,
-                                    "map": []
-                                },
-                                "bounds": {
-                                    "version": 1,
-                                    "acceptsHWFocus": "No",
-                                    "showWhenDataModelInvalid": "Show",
-                                    "whenVisible": "Always",
-                                    "boundsType": "Absolute",
-                                    "bounds": "0 101 196 38"
-                                }
-                            }
-                        ]
-                    }
-                },
-                {
                     "key": "seqDial516",
                     "value": {
                         "version": 2,
@@ -1005,7 +881,7 @@
                                     "showWhenDataModelInvalid": "Show",
                                     "whenVisible": "WhenFocussed",
                                     "boundsType": "Absolute",
-                                    "bounds": "0 0 196 58"
+                                    "bounds": "0 0 106 48"
                                 }
                             },
                             {
@@ -1043,7 +919,298 @@
                                     "showWhenDataModelInvalid": "Show",
                                     "whenVisible": "Always",
                                     "boundsType": "Absolute",
-                                    "bounds": "0 0 196 58"
+                                    "bounds": "0 0 106 48"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "key": "vaultQ0",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "222468b7",
+                                        "outlineColour": "ff98caff",
+                                        "backgroundInset": 0.0,
+                                        "outlineThickness": 2.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 62 48"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "knob",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 4,
+                                        "knobType": "ValueSlider",
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Roboto",
+                                                "style": "Regular",
+                                                "height": 22.0
+                                            },
+                                            "colour": "00000000",
+                                            "justification": "horizontallyCentred verticallyCentred",
+                                            "case": "Original"
+                                        },
+                                        "dragOrientation": "Vertical",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 62 48"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "key": "vaultQ1",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "222468b7",
+                                        "outlineColour": "ff98caff",
+                                        "backgroundInset": 0.0,
+                                        "outlineThickness": 2.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 62 48"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "knob",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 4,
+                                        "knobType": "ValueSlider",
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Roboto",
+                                                "style": "Regular",
+                                                "height": 22.0
+                                            },
+                                            "colour": "00000000",
+                                            "justification": "horizontallyCentred verticallyCentred",
+                                            "case": "Original"
+                                        },
+                                        "dragOrientation": "Vertical",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 62 48"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "key": "vaultQ2",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "222468b7",
+                                        "outlineColour": "ff98caff",
+                                        "backgroundInset": 0.0,
+                                        "outlineThickness": 2.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 48 48"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "knob",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 4,
+                                        "knobType": "ValueSlider",
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Roboto",
+                                                "style": "Regular",
+                                                "height": 22.0
+                                            },
+                                            "colour": "00000000",
+                                            "justification": "horizontallyCentred verticallyCentred",
+                                            "case": "Original"
+                                        },
+                                        "dragOrientation": "Vertical",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 48 48"
                                 }
                             }
                         ]
@@ -5802,7 +5969,7 @@
             },
             {
                 "version": 1,
-                "tabName": "ENDLESS",
+                "tabName": "STEP SEQUENCER",
                 "fnKeyIndex": 0,
                 "fnKeySubIndex": 4,
                 "componentDefinition": {
@@ -5834,7 +6001,7 @@
                                     "version": 2,
                                     "imageType": "Regular",
                                     "colour": "0",
-                                    "image": "endless.png"
+                                    "image": "step_sequencer.png"
                                 }
                             },
                             "handle remapping": {
@@ -6253,7 +6420,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "146 83 81 56"
+                                "bounds": "110 83 69 56"
                             }
                         },
                         {
@@ -6287,7 +6454,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "18 79 220 64"
+                                "bounds": "12 79 171 64"
                             }
                         },
                         {
@@ -6329,7 +6496,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "379 83 81 56"
+                                "bounds": "290 83 69 56"
                             }
                         },
                         {
@@ -6363,7 +6530,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "251 79 220 64"
+                                "bounds": "192 79 171 64"
                             }
                         },
                         {
@@ -6405,7 +6572,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "612 83 81 56"
+                                "bounds": "470 83 69 56"
                             }
                         },
                         {
@@ -6439,7 +6606,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "484 79 220 64"
+                                "bounds": "372 79 171 64"
                             }
                         },
                         {
@@ -6481,7 +6648,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "845 83 81 56"
+                                "bounds": "650 83 69 56"
                             }
                         },
                         {
@@ -6515,7 +6682,159 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "717 79 220 64"
+                                "bounds": "552 79 171 64"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Value530",
+                                "type": "Label",
+                                "data": {
+                                    "version": 1,
+                                    "textStyle": {
+                                        "version": 1,
+                                        "font": {
+                                            "version": 1,
+                                            "name": "Titillium Web",
+                                            "style": "Bold",
+                                            "height": 23.0
+                                        },
+                                        "colour": "fff7f2e5",
+                                        "justification": "horizontallyCentred verticallyCentred",
+                                        "case": "Original"
+                                    },
+                                    "type": "Value",
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 530"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "830 83 69 56"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Key361",
+                                "type": "Button",
+                                "data": {
+                                    "version": 2,
+                                    "onImage": "hit.png",
+                                    "offImage": "hit.png",
+                                    "buttonId": 1,
+                                    "numButtonsInGroup": 1,
+                                    "handleName": "Data",
+                                    "gestureBehaviour": "Instant"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 530"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "732 79 171 64"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Value531",
+                                "type": "Label",
+                                "data": {
+                                    "version": 1,
+                                    "textStyle": {
+                                        "version": 1,
+                                        "font": {
+                                            "version": 1,
+                                            "name": "Titillium Web",
+                                            "style": "Bold",
+                                            "height": 23.0
+                                        },
+                                        "colour": "fff7f2e5",
+                                        "justification": "horizontallyCentred verticallyCentred",
+                                        "case": "Original"
+                                    },
+                                    "type": "Value",
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 531"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "1010 83 69 56"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Key362",
+                                "type": "Button",
+                                "data": {
+                                    "version": 2,
+                                    "onImage": "hit.png",
+                                    "offImage": "hit.png",
+                                    "buttonId": 1,
+                                    "numButtonsInGroup": 1,
+                                    "handleName": "Data",
+                                    "gestureBehaviour": "Instant"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 531"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "912 79 171 64"
                             }
                         },
                         {
@@ -6557,7 +6876,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "951 79 299 64"
+                                "bounds": "1092 79 166 64"
                             }
                         },
                         {
@@ -6565,7 +6884,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "NOTE VALUE",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6586,7 +6905,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "9 197 196 140"
+                                "bounds": "15 163 306 115"
                             }
                         },
                         {
@@ -6594,7 +6913,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "SWING",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6615,7 +6934,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "220 197 196 140"
+                                "bounds": "329 163 306 115"
                             }
                         },
                         {
@@ -6623,7 +6942,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "GATE",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6644,7 +6963,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "431 197 196 140"
+                                "bounds": "643 163 306 115"
                             }
                         },
                         {
@@ -6652,7 +6971,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "DIRECTION",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6673,7 +6992,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "642 197 196 140"
+                                "bounds": "957 163 306 115"
                             }
                         },
                         {
@@ -6681,7 +7000,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "PATTERN",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6702,7 +7021,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "853 197 196 140"
+                                "bounds": "15 281 306 115"
                             }
                         },
                         {
@@ -6710,7 +7029,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "ROTATE",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6731,7 +7050,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1064 197 196 140"
+                                "bounds": "329 281 306 115"
                             }
                         },
                         {
@@ -6739,7 +7058,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "OCTAVE",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6760,7 +7079,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "9 375 196 140"
+                                "bounds": "643 281 306 115"
                             }
                         },
                         {
@@ -6768,7 +7087,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "VEL MODE",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6789,7 +7108,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "220 375 196 140"
+                                "bounds": "957 281 306 115"
                             }
                         },
                         {
@@ -6797,7 +7116,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "CRANK POS",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6818,7 +7137,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "431 375 196 140"
+                                "bounds": "15 399 306 115"
                             }
                         },
                         {
@@ -6826,7 +7145,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "ROOT",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -6847,7 +7166,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "642 375 196 140"
+                                "bounds": "329 399 306 115"
                             }
                         },
                         {
@@ -6889,7 +7208,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "853 377 196 58"
+                                "bounds": "783 402 106 48"
                             }
                         },
                         {
@@ -6918,7 +7237,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "853 377 196 58"
+                                "bounds": "783 402 106 48"
                             }
                         },
                         {
@@ -6952,7 +7271,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "853 445 94 56"
+                                "bounds": "652 454 139 50"
                             }
                         },
                         {
@@ -6986,7 +7305,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "955 445 94 56"
+                                "bounds": "800 454 139 50"
                             }
                         },
                         {
@@ -6994,7 +7313,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "CLOCK",
-                                "type": "endKnob",
+                                "type": "cfPatch",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -7015,7 +7334,7 @@
                                 "showWhenDataModelInvalid": "Hide",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1064 375 196 140"
+                                "bounds": "957 399 306 115"
                             }
                         },
                         {
@@ -9273,6 +9592,93 @@
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
                                 "bounds": "638 565 76 50"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Vault Q2",
+                                "type": "vaultQ0",
+                                "data": {
+                                    "version": 1,
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 532"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Hide",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "210 18 62 48"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Vault Q3",
+                                "type": "vaultQ1",
+                                "data": {
+                                    "version": 1,
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 533"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Hide",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "838 18 62 48"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "Vault Q4",
+                                "type": "vaultQ2",
+                                "data": {
+                                    "version": 1,
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 534"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Hide",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "580 381 48 48"
                             }
                         }
                     ]

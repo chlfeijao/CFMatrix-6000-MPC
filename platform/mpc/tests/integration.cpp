@@ -23,7 +23,7 @@ int main(int argc,char** argv){
     std::ofstream("DATA/Roms/PATCH.bin",std::ios::binary).write((char*)image.data(),image.size());
     setenv("MPC_PLUGIN_FOLDER",argv[1],1);
     namespace fs=std::filesystem;
-    fs::create_directories("DATA/Empty");
+    fs::create_directories("DATA/.Hidden");
     for(int i=1;i<=12;i++){
         auto bank="DATA/Bank"+std::to_string(i);
         fs::create_directories(bank);
@@ -102,8 +102,25 @@ int main(int argc,char** argv){
         step(499,i);step(500,i-1);note(true);note(false);
         assert(a.displayText(523)=="1 STEPS");
     }
+    step(499,1);step(530,1);step(2,31);step(505,4);
+    step(499,2);assert(!a.getBool(530));step(531,1);step(2,9);
+    step(499,1);assert(a.getBool(530)&&!a.getBool(531)&&a.getInt(2)==31&&a.getInt(505)==4);
+    step(499,2);assert(a.getBool(531)&&a.getInt(2)==9&&a.getInt(505)==2);
+    waitFor(491,"USER / SAVED");
+    for(int j=0;j<300&&std::distance(fs::directory_iterator("DATA/USER"),fs::directory_iterator{})<2;j++){a.process(ctx);usleep(4000);}
+    int saved=0;
+    for(auto& f:fs::directory_iterator("DATA/USER")){
+        std::ifstream stream(f.path(),std::ios::binary);banks::Bytes raw(275);uint8_t v[134];
+        stream.read((char*)raw.data(),275);assert(stream&&banks::decode(raw,v));
+        if(v[9]==31||v[9]==9)saved++;
+    }
+    assert(saved==2);
+    step(502,0);step(530,1);a.reset();note(true);
+    for(int i=0;i<64;i++){a.process(ctx);for(float f:left)assert(std::abs(f)<1e-6);}
+    note(false);step(530,0);
+    std::cout<<"PASS: mute and solo audio isolation, separate panel edits, timing and USER SYX files\n";
     step(502,0);click(517);waitFor(523,"SAVED");
-    click(522);waitFor(523,"0 STEPS");click(518);waitFor(523,"1 STEPS");
+    click(522);step(531,0);waitFor(523,"0 STEPS");click(518);waitFor(523,"1 STEPS");assert(a.getBool(531));
     for(int i=1;i<=16;i++){step(499,i);assert(a.getInt(500)==i-1);}
     note(true);float peak=0;
     for(int i=0;i<100;i++){a.process(ctx);for(float f:left){assert(std::isfinite(f));peak=std::max(peak,std::abs(f));}}

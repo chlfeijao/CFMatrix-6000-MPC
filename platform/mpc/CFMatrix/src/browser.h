@@ -18,8 +18,9 @@ static_assert(std::size(vaultKeys)==31);
 class Browser {
     using Voice=std::array<uint8_t,134>;
     std::string plugin;
-    std::vector<Voice> programs;
-    size_t slot=0;
+    std::vector<Voice> banksByTrack[16];
+    size_t positions[16]{};
+
     bool failed=false;
     spv::Browser vault{load,this};
     spv::Controls controls;
@@ -46,8 +47,8 @@ class Browser {
             if(decode(msg,v.data()))next.push_back(v);
         });
         if(next.empty())return false;
-        b.programs.swap(next);b.slot=0;
-        b.voice=b.programs[0];b.loaded=true;b.failed=false;
+        auto& programs=b.banksByTrack[b.target];programs.swap(next);b.positions[b.target]=0;
+        b.voice=programs[0];b.loaded=true;b.failed=false;
         return true;
     }
     void publish(){
@@ -55,14 +56,15 @@ class Browser {
             lines[i]=controls.get(vaultKeys[i]);
             selected[i]=controls.get(std::string(vaultKeys[i])+"_on")=="1";
         }
+        if(plugin.empty())lines[27]="DATA / PLUGIN NOT FOUND";
         if(failed)lines[27]="Erro ao carregar / "+lines[27];
     }
     void disk(int c){
         namespace fs=std::filesystem;
         if(plugin.empty())return;
-        auto root=fs::absolute(plugin)/"DATA";
+        auto root=spv::dataRoot(plugin);
         if(!fs::is_directory(fs::symlink_status(root)))return;
-        if(c>=36){
+        if(c==36||c==37){
             auto path=root/("Sequence-"+std::to_string(amount)+".cfs");
             if(c==36){
                 auto tmp=path.string()+".tmp";
@@ -78,7 +80,8 @@ class Browser {
             }
             return;
         }
-        auto dir=root/"Favorites";
+        auto dir=root/(c==38?"USER":"Favorites");
+
         fs::create_directory(dir);
         if(!fs::is_directory(fs::symlink_status(dir)))return;
         if(c!=34){
@@ -95,7 +98,7 @@ class Browser {
                 Bytes check(b.size());
                 if(fs::file_size(path)!=b.size()||!f.read((char*)check.data(),check.size())||check!=b)return;
                 if(c==33)fs::remove(path);
-            }else if(c==35){
+            }else if(c==35||c==38){
                 auto f=fopen(path.c_str(),"wbx");if(!f)return;
                 bool ok=fwrite(b.data(),1,b.size(),f)==b.size();
                 if(fclose(f)||!ok){unlink(path.c_str());return;}
@@ -110,19 +113,30 @@ class Browser {
     void handle(int c){
         loaded=refreshed=failed=false;
         completed=c;success=false;
+        if(c>=39){
+            if(c==41)vault.page(amount);
+            else{
+                vault.focus(c==39?spv::Lane::Banks:spv::Lane::Patches);
+                vault.step(amount);
+            }
+            publish();return;
+        }
         if(c>=33){
             try{disk(c);}catch(...){success=false;}
             publish();
+            if(c==38)lines[27]=success?"USER / SAVED":"USER / SAVE ERROR";
             if(c<36)lines[27]=success?(c==35?"FAV + OK":c==33?"FAV - OK":"DATA / Favorites"):"FAVORITES ERROR";
             return;
         }
         if(c==31||c==32){
+            auto& programs=banksByTrack[target];auto& slot=positions[target];
             if(programs.empty())return;
             slot=(slot+(c==31?programs.size()-1:1))%programs.size();
             voice=programs[slot];loaded=true;
             return;
         }
         if(c==28){
+            plugin=resolvePlugin(plugin);controls.relocate(plugin);
             images.scan(Storage(plugin));refreshed=true;
         }
         if(c==0){
@@ -154,7 +168,7 @@ public:
     Images images;
     Voice voice{},favorite{};
     Bytes song;
-    int completed=-1;
+    int completed=-1,target=0;
     bool success=false;
     explicit Browser(std::string location):plugin(std::move(location)),
         controls(vault,plugin.empty()?"/":plugin,{"syx","mid","midi"}){

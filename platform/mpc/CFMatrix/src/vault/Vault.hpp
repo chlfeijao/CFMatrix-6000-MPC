@@ -52,9 +52,17 @@ inline bool natural(const std::string& a, const std::string& b) {
 
 // pluginDir é o diretório do plugin, não o diretório corrente do processo.
 // Executar fora do áudio. Uma falha de leitura é comunicada por filesystem_error.
+inline fs::path dataRoot(const fs::path& plugin){
+    if(plugin.empty())return {};
+    auto folder=fs::absolute(plugin);
+    if(fs::is_directory(fs::symlink_status(folder/"DATA")))return folder/"DATA";
+    for(const auto& item:fs::directory_iterator(folder,fs::directory_options::skip_permission_denied))
+        if(normalize(item.path().filename().string())=="DATA"&&fs::is_directory(item.symlink_status()))return item.path();
+    return folder/"DATA";
+}
 inline Catalog scan(const fs::path& pluginDir,
                     const std::vector<std::string>& formats={"syx","mid"}) {
-    const auto root=fs::absolute(pluginDir)/"DATA";
+    const auto root=dataRoot(pluginDir);
     std::set<std::string> allowed;
     for (const auto& f : formats) if (!normalize(f).empty()) allowed.insert(normalize(f));
     Catalog result;
@@ -65,7 +73,7 @@ inline Catalog scan(const fs::path& pluginDir,
         const bool direct=fs::is_regular_file(status);
         if (!direct && !fs::is_directory(status)) continue;
         Bank group{item.path().filename().u8string(),{}};
-        if(normalize(group.name)=="ROMS" || group.name=="Roms")continue;
+        if(group.name.front()=='.'||normalize(group.name)=="ROMS")continue;
         auto add=[&](const fs::path& file) {
             auto ext=normalize(file.extension().u8string());
             if (!allowed.count(ext)) return;
@@ -77,10 +85,10 @@ inline Catalog scan(const fs::path& pluginDir,
         if (direct) {
             add(item.path());
         } else {
-            for (const auto& entry : fs::recursive_directory_iterator(item.path()))
-                if (fs::is_regular_file(entry.symlink_status())) add(entry.path());
+            for (const auto& entry : fs::recursive_directory_iterator(item.path(),fs::directory_options::skip_permission_denied))
+                if (entry.path().filename().string().front()!='.' && fs::is_regular_file(entry.symlink_status())) add(entry.path());
         }
-        if (!group.files.empty() || group.name=="Favorites") result.push_back(std::move(group));
+        if (!direct) result.push_back(std::move(group));
     }
     if (!loose.files.empty()) result.push_back(std::move(loose));
     for (auto& b : result)
@@ -101,8 +109,7 @@ public:
     Browser(Loader fn,void* object) : load(fn), context(object) {}
     // O catálogo pode ser criado no worker e transferido aqui na thread de controle.
     void replace(Catalog data) {
-        data.erase(std::remove_if(data.begin(),data.end(),
-                  [](const Bank& b){return b.files.empty() && b.name!="Favorites";}),data.end());
+
         const auto old=current() ? current()->path : fs::path{};
         banks=std::move(data);
         bank=patch=0;

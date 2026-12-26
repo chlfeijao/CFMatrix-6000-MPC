@@ -28,15 +28,15 @@ for tab in tabs:
             used.add(i)
     for n,i in enumerate(ids):
         if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
-assert set(ids)-used=={253} and set(range(464,530))<=used and set(range(1,159))<=used
-assert len(params)==530 and len(tabs)==22 and len(ids)==65
+assert set(ids)-used=={253} and set(range(464,535))<=used and set(range(1,159))<=used
+assert len(params)==535 and len(tabs)==22 and len(ids)==65
 print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)
 assert tabs[5]['tabName']=='VAULT' and not any(t['tabName'] in ('FILES','SSD') for t in tabs)
 vault=tabs[5]['componentDefinition']['componentsData']
 assert [r['handle remapping']['map'][0]['value'] for r in vault if r['bounds']['acceptsHWFocus']=='Yes']==['Parameter 464']
 m=json.loads((root/'skins/Q-Links.json').read_text())['Screen Mode Q-Links']['map'][5]
 assert m['SubTab']==6 and m['Bank Direction']=='RowTopDown'
-assert {k:v for k,v in m['Q-Links'].items() if v!=-1}=={'Q-Link 13':464}
+assert {k:v for k,v in m['Q-Links'].items() if v!=-1}=={'Q-Link 13':464,'Q-Link 14':532,'Q-Link 15':533,'Q-Link 16':534}
 buttons={int(c['handle remapping']['map'][0]['value'].split()[1])-464:tuple(map(int,c['bounds']['bounds'].split())) for c in vault if c['componentData']['type']=='Button'}
 for n in range(10):
     assert buttons[3+n]==(44,86+45*n,404,45)

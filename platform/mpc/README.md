@@ -1,4 +1,4 @@
-# CFMatrix 6000 Heritage · 1.0.2
+# CFMatrix 6000 Heritage · 1.0.3
 
 Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
@@ -49,9 +49,13 @@ A aba **VAULT** do Synth Patch Vault Kit v1.1 substitui as páginas FILES e SSD.
 
 Copie os bancos da antiga pasta `Patches` para `DATA` dentro da pasta do plugin. Copie as ROMs opcionais da antiga `CFMatrix/ROM` para `DATA/Roms`, inclusive OS111.bin. Guarde um backup. A atualização não move arquivos pessoais.
 
-**FAV +** salva um SYX individual em `DATA/Favorites`. **FAVORITES** abre a pasta, inclusive vazia. Selecione um timbre antes de tocar em **FAV −**. A remoção confere nome e conteúdo da cópia criada pelo plugin. Alterar o timbre ou renomear o arquivo pode impedir a remoção. Com ENDLESS ligado, os favoritos usam o timbre da pista selecionada.
+**FAV +** salva um SYX individual em `DATA/Favorites`. **FAVORITES** abre a pasta, inclusive vazia. Selecione um timbre antes de tocar em **FAV −**. A remoção confere nome e conteúdo da cópia criada pelo plugin. Alterar o timbre ou renomear o arquivo pode impedir a remoção. Com Step Sequencer ligado, os favoritos usam o timbre da pista selecionada.
 
-## ENDLESS
+## Step Sequencer
+
+Os quatro pots em modo Screen seguem os marcadores A1–A4, B1–B4, C1–C4 e D1–D4. Os grupos correspondem respectivamente aos Q-Links 13–16, 9–12, 5–8 e 1–4. Na VAULT, A1 percorre a lista ativa, A2 muda o banco, A3 muda o arquivo e A4 muda a página.
+
+MUTE silencia a pista atual. SOLO deixa tocar somente as pistas em solo. MUTE tem prioridade. As edições dos parâmetros do timbre geram cópias SYX em `DATA/USER` após cerca de 750 ms sem mudanças. Confira USER / SAVED na VAULT. O banco original é preservado. A pasta Roms permanece oculta. Para recuperar todas as pistas e os estados Mute e Solo, use SAVE e LOAD. A versão atual lê os arquivos CFS anteriores. Guarde uma cópia antes de gravar no formato novo.
 
 1. Ligue **SEQ**, selecione de 1 a 16 pistas em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
 2. Ligue **REC**. Solte todas as teclas para concluir cada nota ou acorde de até seis notas. Cada pista aceita até 128 passos. REST insere pausa, TIE prolonga e UNDO desfaz o último passo. C1, C#1 e D1 acionam essas funções na gravação. CLEAR limpa a pista atual.

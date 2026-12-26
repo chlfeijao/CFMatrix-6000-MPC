@@ -5,6 +5,7 @@
 #include "mpc_plugin.h"
 #include "browser.h"
 #include <memory>
+#include <chrono>
 #include "endless_seq.h"
 #include <array>
 #include <cmath>
@@ -36,7 +37,7 @@ class CFMatrix:public mpc::Plugin {
     struct Bank {int source,first,end;std::string title;};
     std::vector<Bank> library;
     std::vector<int> location;
-    std::string pluginDir=mpc::detail::computePluginFolder();
+    std::string pluginDir=banks::resolvePlugin(mpc::detail::computePluginFolder());
     banks::Storage media{pluginDir};
     banks::Images images{media};
     banks::Bytes& rom=images.os;
@@ -157,7 +158,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1002;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1003;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -193,10 +194,10 @@ class CFMatrix:public mpc::Plugin {
     };
     banks::Browser browser{pluginDir};
     static constexpr int Vault=464,scrollMax=512;
-    int lastNav[31]{};
+    int lastNav[31]{},vaultPot[3]{64,64,64};
     std::atomic<float> scrollValue{0};
     std::atomic<int> scrollTicks{0};
-    struct Request {int cmd,delta;};
+    struct Request {int cmd,delta,track;};
     Request pending[16]{};
     int head=0,count=0;
     void enqueue(int cmd,int delta=0){
@@ -208,7 +209,7 @@ class CFMatrix:public mpc::Plugin {
         }
         // Reserve room for the push after a rapid spin.
         if(count<(cmd==0?15:16)){
-            pending[(head+count)%16]={cmd,delta};++count;
+            pending[(head+count)%16]={cmd,delta,focusTrack};++count;
         }
     }
     std::atomic<unsigned char> text[31][128]{};
@@ -229,6 +230,7 @@ class CFMatrix:public mpc::Plugin {
     bool idleRestore=false;
     #include "tracks.h"
     void syncBrowser(){
+        for(int j=0;j<3;j++)vaultPot[j]=getInt(532+j);
         for(int j=0;j<6;j++)arrows[j]=getBool(524+j);
         for(int j=0;j<9;j++)edges[j]=getBool(j<3?495+j:514+j);
         inputPending=false;
@@ -250,17 +252,20 @@ class CFMatrix:public mpc::Plugin {
             navigating.clear();
             return;
         }
-        if(!inputPending.load()&&!browser.ready())return;
+        if(!inputPending.load()&&!browser.ready()){
+            if(!navigating.test_and_set()){flushEdit();navigating.clear();}
+            return;
+        }
         if(navigating.test_and_set())return;
         inputPending.store(false);
         browse(true);
         navigating.clear();
     }
     void browse(bool idle=false){
-        if(!idle)arrange();
+        arrange();
         if(browser.ready()){
-            if(idle&&browser.completed>=36)return;
-            if(!staleRequest&&browser.completed>=36)
+            if(idle&&(browser.completed==36||browser.completed==37))return;
+            if(!staleRequest&&(browser.completed==36||browser.completed==37))
                 diskStatus=browser.success&&(browser.completed==36||unpackSong())?browser.completed:-1;
             for(int j=0;j<31;j++)cacheLine(j,browser.lines[j].c_str());
             if(!staleRequest){
@@ -288,16 +293,9 @@ class CFMatrix:public mpc::Plugin {
                 }
             }
             if(browser.loaded&&!staleRequest){
-                auto& p=browser.voice;
-                for(int j=0;j<126;j++){
-                    int v=field[j].lo<0?(int8_t)p[j+8]:int(p[j+8]);
-                    put(1+j,std::clamp(v,field[j].lo,field[j].hi));
-                }
-                for(int j=0;j<8;j++)put(295+j,p[j]<32?p[j]+64:p[j]<127?p[j]:32);
-                put(303,1);
-                if(getBool(501)||parts[focusTrack].preset==100){
-                    parts[focusTrack].voice=p;parts[focusTrack].preset=100;put(500,100);
-                }
+                auto& part=parts[browser.target];
+                part.voice=browser.voice;part.external=true;part.preset=100;
+                if(browser.target==focusTrack){put(500,100);showPatch(part);}
                 digits=number=timeout=0;notifyHostParameterChanged(0);
             }
             browser.release();staleRequest=false;requestDisplayUpdate();
@@ -309,6 +307,13 @@ class CFMatrix:public mpc::Plugin {
             int id=selectors[(k-12)/2],n=getInt(id)+(k%2?1:-1);
             int lo=int(param(id).min),hi=int(param(id).max);
             put(id,n<lo?hi:n>hi?lo:n);
+        }
+        for(int i=0;i<3;i++){
+            int v=getInt(532+i);
+            if(v==vaultPot[i])continue;
+            enqueue(39+i,v>vaultPot[i]?1:-1);
+            vaultPot[i]=v;
+            if(v==0||v==127){vaultPot[i]=64;put(532+i,64);}
         }
         int ticks=std::clamp(scrollTicks.exchange(0),-1024,1024);
         if(ticks){
@@ -328,12 +333,13 @@ class CFMatrix:public mpc::Plugin {
             bool v=getBool(j<3?495+j:514+j);
             if(v!=edges[j]){edges[j]=v;enqueue(33+j,getInt(516));}
         }
+        flushEdit();
         if(count&&!browser.pending()){
-            if(idle&&pending[head].cmd>=36)return;
+            if(idle&&(pending[head].cmd==36||pending[head].cmd==37))return;
             if(pending[head].cmd==36)packSong();
             if(pending[head].cmd==33||pending[head].cmd==35)
                 browser.favorite=getBool(501)?parts[focusTrack].voice:currentVoice();
-            auto r=pending[head];
+            auto r=pending[head];browser.target=r.track;
             if(browser.request(r.cmd,r.delta)){
                 head=(head+1)%16;--count;
             }
@@ -386,6 +392,7 @@ class CFMatrix:public mpc::Plugin {
             active=location[patch];lastSource=library[active].source;put(253,lastSource);
             lastPatch=patch;requestDisplayUpdate();
         }
+        captureEditor();
         put(256,active+1);
         for(int j=0;j<8;j++){
             int row=3000;
@@ -476,13 +483,15 @@ public:
         }
         add("Fav Minus",0,1,0);add("Favorites",0,1,0);add("Fav Plus",0,1,0);
         add("Parts",1,16,1);add("Part",1,16,1);add("Part Patch",0,100,100);
-        for(auto name:{"Endless","Record","Hold","Crank"})add(name,0,1,0);
+        for(auto name:{"Step Sequencer","Record","Hold","Crank"})add(name,0,1,0);
         add("Note Value",0,6,2);add("Swing",50,75,50);add("Step Gate",10,100,80);
         add("Direction",0,3,0);add("Pattern",0,15,0);add("Rotate",0,127,0);
         add("Octave",0,6,3);add("Velocity",0,2,0);add("Crank Pos",0,127,0);
         add("Root",0,127,60);add("Clock",0,221,0);add("Seq File",1,99,1);
         for(auto name:{"Save","Load","Rest","Tie","Undo","Clear","Steps"})add(name,0,1,0);
         for(auto name:{"Parts Down","Parts Up","Track Prev","Track Next","Sound Prev","Sound Next"})add(name,0,1,0);
+        add("Mute",0,1,0);add("Solo",0,1,0);
+        for(auto name:{"Vault Bank","Vault Patch","Vault Page"})add(name,0,127,64);
         for(int i=0;i<16;i++){
             parts[i].voice=currentVoice();mx_synth_init(&parts[i].engine,nullptr,nullptr);
         }
@@ -500,6 +509,7 @@ public:
     ~CFMatrix() override {browser.stop();}
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
+        if(i==530||i==531){out=n?"ON":"OFF";return true;}
         if(i>=495){
             if(i==500){
                 out=names.at(n==100?0:std::clamp(n,0,99));
@@ -552,7 +562,7 @@ public:
             float last=scrollValue.exchange(raw);
             if(raw!=last)scrollTicks.fetch_add(raw>last?1:-1);
         }
-        if(i>=Vault&&i<498)inputPending.store(true);
+        if((i>=Vault&&i<498)||i>=524||i<=126||(i>=498&&i<=500))inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){
@@ -566,7 +576,16 @@ public:
     void prepare(double sr,int) override {step=sr>0?44100./sr:1;reset();}
     void reset() override {
         while(navigating.test_and_set())usleep(50);
-        syncBrowser();
+        syncBrowser();rememberEditor();
+        // During host restore the parameter block owns the visible editor.
+        // Never replay an earlier track selection over the restored patch.
+        focusTrack=std::min(getInt(498),getInt(499))-1;
+        auto& restored=parts[focusTrack];
+        restored.voice=editor;restored.external=externalEditor;
+        restored.preset=getInt(500);
+        restored.mute=getBool(530);restored.solo=getBool(531);
+        for(int j=0;j<11;j++)restored.knobs[j]=getInt(505+j);
+        for(auto& edit:edits)edit.pending=false;
         for(int i=0;i<16;i++){parts[i].seq.setSampleRate(44100./step);parts[i].silence();}
         live=0;
         for(auto& slot:slots)slot.reset();

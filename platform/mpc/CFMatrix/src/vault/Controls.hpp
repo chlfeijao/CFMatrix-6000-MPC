@@ -29,10 +29,11 @@ public:
              std::vector<std::string> formats={"syx","mid"})
         : ui(b), plugin(std::move(directory)), extensions(std::move(formats)) {}
 
+    void relocate(const std::string& dir){plugin=dir;}
     bool refresh() {
         try {
             ui.replace(scan(plugin,extensions));
-            status=ui.current()?"":"DATA / Nenhum arquivo compatível";
+            status=ui.catalog().empty()?"DATA / NO BANKS":"";
             return true;
         } catch (const fs::filesystem_error&) {
             status="Falha ao ler DATA";
@@ -76,7 +77,7 @@ public:
         if (key=="spv_page") return n ? "PAGE "+number(1+ui.index(l)/10)+"/"+number((n+9)/10) : "PAGE 00/00";
         if (key=="spv_path") {
             if (!status.empty()) return status;
-            if (!ui.current()) return "DATA / —";
+            if (!ui.current()) return ui.catalog().empty()?"DATA / —":"DATA / "+ui.catalog()[ui.index(Lane::Banks)].name+" / EMPTY";
             return "DATA / "+ui.catalog()[ui.index(Lane::Banks)].name+" / "+
                     ui.current()->name+"."+ui.current()->extension;
         }
