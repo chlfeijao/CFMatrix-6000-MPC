@@ -123,3 +123,5 @@ This project is independent and is not affiliated with, sponsored by, endorsed b
 ### 4. Intellectual property and limitation of liability
 
 This project combines original work with adaptations of open-source software. Each author retains the rights to their contributions. By downloading, installing or using the instrument, you acknowledge your responsibility for external files. To the extent permitted by law, the developers accept no liability for claims, damages or obligations arising from your acquisition or misuse of those files. The software is provided without warranty under the applicable licenses, particularly sections 15 and 16 of GNU GPL v3. This notice does not limit non-waivable legal rights or impose additional restrictions on free software licenses.
+
+[Registro de decisões e validação da v1.0.5](docs/DECISOES-1.0.5.md)
