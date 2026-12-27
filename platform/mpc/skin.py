@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 1.0.4 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 1.0.5 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -130,9 +130,6 @@ for x,name in [(487,'prev'),(552,'next')]:
  action('page_'+name,box(x,435,57,48))
  action(name,box(x,499,57,48))
 caption('page','471 392 154 42',17,'horizontallyCentred','ff98caff')
-caption('path','32 569 364 42',20)
-caption('refresh','1060 568 188 44',17,'horizontallyCentred','ff98caff')
-action('refresh','1060 568 188 44','refresh_on','refresh_off')
 maps[5]['Bank Direction']='RowTopDown'
 maps[5]['Q-Links']={'Q-Link '+str(i):[464,532,533,534][i-13] if i>=13 else -1 for i in range(1,17)}
 def key(i,x,y,w,h,title,lit=False):
@@ -140,9 +137,35 @@ def key(i,x,y,w,h,title,lit=False):
  txt(x+w//2,y+h//2,title,21,white,'mm')
  push(i,x,y,w,h)
 bg=Image.open(out/'spv_bg.png');d=ImageDraw.Draw(bg)
-for j,(x,w,title) in enumerate([(402,76,'FAV -'),(486,144,'FAVORITES'),(638,76,'FAV +')]):
- key(495+j,x,565,w,50,title,j==1)
+d.rectangle((18,560,1262,620),fill='#181f2b')
+for i,x,w,title in [(535,24,190,'PATCH ROM'),(495,322,100,'FAV −'),(496,432,172,'FAVORITES'),(497,614,100,'FAV +'),(492,1066,190,'RECARREGAR')]:
+ key(i,x,564,w,54,title,i not in (495,497))
+bg.paste(logo,(774,568))
 bg.save(out/'spv_bg.png')
+# Two-state caps and read-only strips share a palette with the VAULT.
+led=next(c for c in rows(tabs[0]) if c['componentData']['name']=='LED0')
+def strip(i,name,file,frames,x,y,w,h):
+ c=control(led,name,i,box(x,y,w,h))
+ c['componentData']['data'].update(image=file,numFrames=frames)
+ ch.append(c)
+def cap(i,x,y,w,h,title,color):
+ push(i,x,y,w,h)
+ for on in (0,1):
+  hh=round(h*580/628)
+  im=Image.new('RGB',(w,hh),'#101621');pen=ImageDraw.Draw(im)
+  pen.rounded_rectangle((1,1,w-2,hh-4),6,color if on else '#25344a',color if on else '#51647c',2)
+  pen.line((6,4,w-7,4),'#ffffff' if on else '#637895')
+  ink='#102134' if on else color
+  mid=hh//2-1
+  if title=='PLAY':pen.polygon([(16,mid-10),(16,mid+10),(33,mid)],ink)
+  elif title=='REC':pen.ellipse((15,mid-9,33,mid+9),ink)
+  elif title=='HOLD':
+   for pos in (15,25):pen.rectangle((pos,mid-9,pos+5,mid+9),ink)
+  elif title=='LIVE':pen.line([(10,mid),(16,mid),(20,mid-10),(25,mid+10),(29,mid),(36,mid)],ink,3)
+  else:pen.rounded_rectangle((10,mid-4,19,mid+3),2,ink)
+  pen.text((w//2+7,hh//2-1),title,fill='#101923' if on else white,font=ImageFont.truetype('DejaVuSans-Bold.ttf',19),anchor='mm')
+  file=('cap_mix_' if w==134 else 'cap_')+title+'_'+str(on)+'.png';im.save(out/file)
+  ch[-1]['componentData']['data']['onImage' if on else 'offImage']=file
 # Keep VAULT and STEP SEQUENCER in the same function bank for direct navigation.
 seq=deepcopy(tab);seq.update(tabName='STEP SEQUENCER',fnKeySubIndex=4,qlinkBoundsData=['2 0 1265 615'])
 tabs[4].update(fnKeyIndex=3,fnKeySubIndex=4)
@@ -153,7 +176,7 @@ maps[4]['Q-Links']={'Q-Link '+str(i+1):v for i,v in enumerate([513,514,516,515,5
 ch=rows(seq);del ch[1:]
 ch[0]['componentData']['data']['image']='step_sequencer.png'
 bg=Image.new('RGB',(1280,628),'#151b26');d=ImageDraw.Draw(bg)
-for y in [65,159,520]:d.line((12,y,1268,y),fill='#42719a',width=2)
+for y in [65,286,542]:d.line((12,y,1268,y),fill='#42719a',width=2)
 def value(i,x,y,w,h):
  c=control(label,'Value'+str(i),i,box(x,y,w,h))
  st=c['componentData']['data']['textStyle'];st.update(colour='fff7f2e5',justification='horizontallyCentred verticallyCentred')
@@ -177,25 +200,31 @@ for i,x,w,title in [(498,171,184,'TRACKS'),(499,445,168,'TRACK'),(500,710,316,'P
 d.rounded_rectangle((1120,7,1258,58),6,'#154574','#68baff',2);txt(1189,32,'VAULT',22,white,'mm')
 jump=deepcopy(next(c for c in rows(tabs[0]) if c['handle remapping']['map'] and c['handle remapping']['map'][0]['value']=='CurrentSubTab'))
 jump['bounds']['bounds']='1120 7 138 51';ch.append(jump)
-for j,title in enumerate(['SEQ','REC','HOLD','CRANK','MUTE','SOLO']):
- x=12+180*j
- param=[501,502,503,504,530,531][j]
- d.rounded_rectangle((x,79,x+171,143),7,'#253147' if j<4 else '#1c3952','#647188',2)
- txt(x+12,111,title,20);value(param,x+98,83,69,56);push(param,x,79,171,64)
-value(523,1092,79,166,64)
+for j,(i,title) in enumerate([(501,'PLAY'),(502,'REC'),(503,'HOLD'),(584,'LIVE'),(504,'CRANK'),(530,'MUTE'),(531,'SOLO')]):
+ cap(i,14+j*179,76,175,58,title,['#65e4ba','#ff6967','#71bcff','#68f0d0','#89bdee','#ff9969','#ffda6a'][j])
+d.rounded_rectangle((16,143,1263,201),6,'#060f18','#355876',2)
+txt(34,172,'NOTE MONITOR',19,blue)
+value(609,225,145,690,54);value(523,928,145,327,54)
+d.line((920,151,920,192),'#375775')
+pads=Image.new('RGB',(150,136),'#111927');pen=ImageDraw.Draw(pads)
+for on in (0,1):
+ y=on*68
+ pen.rounded_rectangle((2,y+1,147,y+64),7,'#205484' if on else '#1b293b','#85ceff' if on else '#455d77',2)
+ pen.line((13,y+9,135,y+9),'#75ffdc' if on else '#425a76',4)
+pads.save(out/'step_pad.png')
+for j in range(8):
+ x=15+j*157
+ strip(610+j,'Step light '+str(j),'step_pad.png',2,x,210,151,70)
+ value(601+j,x,219,151,55)
 seqids=[505,506,507,508,509,510,511,512,513,514,516,515]
 for j,title in enumerate(['NOTE VALUE','SWING','GATE','DIRECTION','PATTERN','ROTATE','OCTAVE','VEL MODE','CRANK POS','ROOT','SEQ FILE','CLOCK']):
- x=15+314*(j%4);y=163+118*(j//4)
- d.rounded_rectangle((x,y,x+305,y+113),7,'#1b2331','#30445e',1)
- if j==10:
-  txt(x+15,y+28,title,18,blue)
-  value(516,x+140,y+3,106,48);dial(516,x+140,y+3,106,48)
-  key(517,x+9,y+55,139,50,'SAVE');key(518,x+157,y+55,139,50,'LOAD')
- else:
-  txt(x+112,y+36,title,19,blue)
-  ch.append(control(encoder,title,seqids[j],box(x,y,306,115)))
-for i,title in enumerate(['REST','TIE','UNDO','CLEAR']):key(519+i,19+i*231,541,219,67,title)
-bg.paste(logo,(988,552));bg.save(out/'step_sequencer.png')
+ x=15+314*(j%4);y=294+82*(j//4)
+ d.rounded_rectangle((x,y,x+305,y+76),6,'#1c2636','#384b63')
+ txt(x+15,y+38,title,18,blue)
+ value(seqids[j],x+145,y+13,150,55);dial(seqids[j],x,y,305,76)
+for j,(i,title) in enumerate([(519,'REST'),(520,'TIE'),(521,'UNDO'),(522,'CLEAR'),(517,'SAVE'),(518,'LOAD')]):
+ key(i,16+j*167,555,158,59,title,j>=4)
+bg.paste(logo,(1028,561));bg.save(out/'step_sequencer.png')
 # A-D correspond to Q-Link rows 13..16, 9..12, 5..8 and 1..4.
 for page,mapping in zip(tabs,maps):
  ch=rows(page)
@@ -210,8 +239,8 @@ for page,mapping in zip(tabs,maps):
   d.rounded_rectangle((x,y,x+35,y+22),4,'#101722',col)
   txt(x+18,y+11,'ABCD'[group]+str((qnum-1)%4+1),15,col,'mm')
  if page is seq:
-  for x,i in [(210,498),(484,499),(746,500),(141,501)]:badge(x,5 if i!=501 else 70,i)
-  for j,id in enumerate(seqids):badge(279+314*(j%4),169+118*(j//4),id)
+  for x,i in [(210,498),(484,499),(746,500),(146,501)]:badge(x,5 if i!=501 else 88,i)
+  for j,id in enumerate(seqids):badge(279+314*(j%4),297+82*(j//4),id)
  elif page is tab:
   for x,y,i in [(473,174,464),(224,29,532),(847,29,533),(920,29,534)]:badge(x,y,i)
   for i in range(3):
@@ -229,38 +258,55 @@ for page,mapping in zip(tabs,maps):
    id=int(c['handle remapping']['map'][0]['value'].split()[1])
    badge(x+w-40,y+4,id)
  bg.save(path)
-# Navigation generated after all base tabs.
-# 8 sub-tabs under the first function key. The last three are mixers and VAULT.
+# Channel strips. The peak scale is 3 dB per segment, top LED at 0 dBFS.
+vu=Image.new('RGB',(26,21*260),'#090f18');pen=ImageDraw.Draw(vu)
+for frame in range(21):
+ for k in range(20):
+  y=frame*260+249-13*k
+  pen.rectangle((3,y,22,y+8),('#51e4aa' if k<16 else '#ffca50' if k<19 else '#ff5753') if k<frame else '#223243')
+vu.save(out/'meter.png')
+rail=Image.new('RGB',(64,32*260),'#182333');pen=ImageDraw.Draw(rail)
+for frame in range(32):
+ y=frame*260
+ pen.rounded_rectangle((27,y+12,37,y+248),4,'#050910','#475771')
+ for k in range(21):
+  yy=y+21+int(k*10.9)
+  pen.line((5 if k%5==0 else 11,yy,21,yy),'#869bb2')
+  pen.line((43,yy,59 if k%5==0 else 53,yy),'#869bb2')
+ top=y+218-round(frame*216/31)
+ pen.rounded_rectangle((4,top,59,top+39),4,'#0a0d12','#05080c')
+ for k,c in enumerate(['#eeeae0','#b7bccc','#8592a5','#c2cfde','#ffffff','#a4b3c0','#7e8999','#485260']):
+  pen.rectangle((6,top+2+4*k,57,top+5+4*k),c)
+ pen.line((6,top+18,57,top+18),'#152435',3)
+rail.save(out/'mixRail.png')
+fader=deepcopy(next(i for i in defs if i['key']=='cfFader'));fader['key']='mixRail'
+fc=fader['value']['componentsData'][0];fc['bounds']['bounds']='0 0 64 260'
+fc['componentData']['data'].update(filmStrip='mixRail.png',numFrames=32)
+defs.append(fader)
 for m in range(2):
  t=deepcopy(tab);t.update(tabName='MIXER '+str(m*8+1)+'-'+str(m*8+8),fnKeySubIndex=5+m,qlinkBoundsData=[])
  ch=rows(t);del ch[1:]
  file='mix'+str(m)+'.png';ch[0]['componentData']['data']['image']=file
  bg=Image.new('RGB',(1280,628),'#141c29');d=ImageDraw.Draw(bg)
- txt(25,42,t['tabName'],32);txt(390,42,'TRACK LEVELS     /     MUTE     /     SOLO',21,blue)
- bg.paste(logo,(1010,18))
+ txt(22,34,t['tabName'],30);txt(390,34,'CHANNEL LEVEL     /     PEAK dBFS',20,blue)
+ bg.paste(logo,(1010,11))
  links={'Q-Link '+str(k):-1 for k in range(1,17)}
  for k in range(8):
-  n=m*8+k;i=536+3*n;x=16+314*(k%4);y=88+(k//4)*265
+  n=m*8+k;i=536+3*n;x=11+158*k
   links['Q-Link '+str(13+k%4-4*(k//4))]=i
-  d.rounded_rectangle((x,y,x+301,y+246),10,'#1b2739','#46688b',2)
-  txt(x+20,y+32,'TRACK  %02d'%(n+1),24);txt(x+249,y+32,'AB'[k//4]+str(k%4+1),21,blue)
-  txt(x+117,y+87,'VOLUME',18,blue)
-  ch.append(control(encoder,'Level '+str(n+1),i,box(x,y+52,306,115)))
-  for j,name in enumerate(['MUTE','SOLO']):
-   xx=x+9+144*j
-   d.rounded_rectangle((xx,y+171,xx+139,y+232),6,'#203e59','#6b92b4')
-   txt(xx+9,y+201,name,18)
-   value(i+1+j,xx+74,y+174,63,55);push(i+1+j,xx,y+171,139,61)
+  d.rounded_rectangle((x,69,x+148,616),7,'#182333','#415773',2)
+  d.rectangle((x+3,73,x+145,117),'#21456b' if k<4 else '#235353')
+  txt(x+11,95,'TR %02d'%(n+1),21);txt(x+101,95,'AB'[k//4]+str(k%4+1),18,blue)
+  value(i,x+4,119,140,49)
+  c=control(encoder,'Volume '+str(n+1),i,box(x+6,172,64,282))
+  c['componentData']['type']='mixRail';ch.append(c)
+  strip(585+n,'Peak '+str(n+1),'meter.png',21,x+82,172,26,282)
+  for mark in [0,6,12,24,36,48,57]:txt(x+113,179+round(mark*4.68),str(mark),14,blue)
+  cap(i+1,x+7,474,134,61,'MUTE','#ff9969')
+  cap(i+2,x+7,542,134,61,'SOLO','#ffda6a')
  bg.save(out/file)
  tabs.insert(5+m,t);maps.insert(5+m,{'Tab':1,'SubTab':6+m,'Bank Direction':'RowTopDown','Q-Links':links})
 tab['fnKeySubIndex']=7;maps[7]['SubTab']=8
-ch=rows(tab);bg=Image.open(out/'spv_bg.png').convert('RGB');d=ImageDraw.Draw(bg)
-d.rectangle((705,560,1055,624),fill='#191d28')
-key(535,724,565,170,52,'PATCH ROM',True)
-d.rectangle((1057,561,1256,623),fill='#191d28')
-for c in ch:
- if c['componentData']['name'] in ('refresh','refresh text'):c['bounds']['bounds']='910 566 178 52'
-bg.paste(logo.resize((157,30)),(1100,576));bg.save(out/'spv_bg.png')
 # Scale the vertical axis only to reserve a fixed touch strip.
 def shorter(s):
  x,y,w,h=map(int,s.split())

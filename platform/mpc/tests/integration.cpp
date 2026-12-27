@@ -5,7 +5,9 @@
 #include <fstream>
 #include <filesystem>
 #include <iostream>
+#include "live.h"
 int main(int argc,char** argv){
+    testLive();
     assert(argc==2);
     std::filesystem::current_path(argv[1]);
     std::filesystem::create_directories("DATA/Roms");
@@ -101,6 +103,7 @@ int main(int argc,char** argv){
     for(int i=1;i<=16;i++){
         step(499,i);step(500,i-1);note(true);note(false);
         assert(a.displayText(523)=="1 STEPS");
+        assert(a.displayText(601)=="1  C3"&&a.displayText(609).find("C3")!=std::string::npos);
     }
     step(499,1);step(530,1);step(2,31);step(505,4);
     step(499,2);assert(!a.getBool(530));step(531,1);step(2,9);
@@ -122,9 +125,9 @@ int main(int argc,char** argv){
     step(502,0);click(517);waitFor(523,"SAVED");
     click(522);step(531,0);waitFor(523,"0 STEPS");click(518);waitFor(523,"1 STEPS");assert(a.getBool(531));
     for(int i=1;i<=16;i++){step(499,i);assert(a.getInt(500)==i-1);}
-    note(true);float peak=0;
-    for(int i=0;i<100;i++){a.process(ctx);for(float f:left){assert(std::isfinite(f));peak=std::max(peak,std::abs(f));}}
-    assert(peak>0.0001f);note(false);step(501,0);
+    note(true);float peak=0;int meter=0;
+    for(int i=0;i<100;i++){a.process(ctx);meter=std::max(meter,a.getInt(586));assert(a.getInt(585)==0);for(float f:left){assert(std::isfinite(f));peak=std::max(peak,std::abs(f));}}
+    assert(peak>0.0001f&&meter>0);note(false);step(501,0);
     std::cout<<"PASS: favorite SYX roundtrip, 16 parts, record, save, clear, load and nonzero output\n";
     std::cout<<"PASS: natural sort, both lists, focus, page, encoder, invalid file, SYX/MID, multi-program, refresh and unchanged source files\n";
     const int ids[]={

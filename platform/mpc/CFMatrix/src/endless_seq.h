@@ -87,6 +87,7 @@ struct EndlessSettings
     bool  enabled = true;
     bool  rec = false;
     bool  hold = false;
+    bool overlay = false, monitor = false;
     bool  crank = false;
     int   noteValue = kEndlessDefaultNoteValue;
     float swing = 0.5f;        // 0.50 .. 0.75 (applied to 1/16 and 1/8 only, like the OP-1)
@@ -136,8 +137,22 @@ public:
         std::memset(keyHeld_, 0, sizeof(keyHeld_));
         recHeld_ = 0; pendingCount_ = 0; pendingCommitted_ = false;
         lastCrank_ = -1; transpose_ = 0;
+        std::memset(manual_,0,sizeof manual_); lastStep_=-1;
     }
 
+    int cursor() const {
+        if(s_.rec && pendingCount_ && !pendingCommitted_ && length_<kMaxSteps) return length_;
+        return running_ && lastStep_>=0 && lastStep_<length_ ? lastStep_ : length_-1;
+    }
+    Step preview(int i) const {
+        if(i<length_) return steps_[i];
+        Step st;
+        if(i==length_ && i<kMaxSteps && s_.rec && !pendingCommitted_ && pendingCount_){
+            st.type=kStepNote;st.count=pendingCount_;
+            for(int j=0;j<pendingCount_;j++)st.note[j]=pendingNote_[j];
+        }
+        return st;
+    }
     int length() const { return length_; }
     const Step& step(int i) const { return steps_[i]; }
     bool isRunning() const { return running_; }
@@ -196,6 +211,9 @@ public:
                 const mpc::MidiEvent* in, int nIn, mpc::MidiEvent* out, int maxOut)
     {
         out_ = out; nOut_ = 0; maxOut_ = maxOut < kMaxOut ? maxOut : kMaxOut;
+        if(s_.monitor && (!s.monitor || !s.overlay || s.rec || !s.enabled || s.clear)){
+            for(int k=0;k<128;k++)if(manual_[k])releaseManual(k,0);
+        }
         s_ = s;
         if (s_.noteValue < 0 || s_.noteValue >= kEndlessNumNoteValues) s_.noteValue = kEndlessDefaultNoteValue;
         if (s_.pattern < 0 || s_.pattern >= kEndlessNumPatterns) s_.pattern = 0;
@@ -346,6 +364,7 @@ private:
 
         if (e.isAllNotesOff())
         {
+            std::memset(manual_,0,sizeof manual_);
             // MPC Stop button: stop everything, forget held keys and the latch.
             stopIfRunning(off);
             keysDown_ = 0; std::memset(keyHeld_, 0, sizeof(keyHeld_));
@@ -361,6 +380,7 @@ private:
         if (offEv && ctrlHeld_ && s_.ctrlBase >= 0 && note >= s_.ctrlBase && note <= s_.ctrlBase + 2)
             ctrlHeld_ &= (uint8_t)~(1u << (note - s_.ctrlBase));
 
+        if(offEv && manual_[note]){releaseManual(note,off);return;}
         if (s_.rec)
         {
             if (isCtrlKey(note))
@@ -393,6 +413,17 @@ private:
         }
 
         // ---- play mode ----
+        if(s_.overlay && on){
+            if(length_ && !running_){
+                transpose_=0; keyVel_=100;
+                if(s_.crank)startCrank();else start(off);
+            }
+            if(s_.monitor && !manual_[note]){
+                manual_[note]=true;
+                if(!loopNote(note))emit(e);
+            }
+            return;
+        }
         if (length_ == 0) { emit(e); return; }   // nothing recorded: plain instrument
 
         if (on)
@@ -545,6 +576,7 @@ private:
     // Play step idx. With legato the notes are held until the next step (crank mode).
     void playStep(int idx, int off, bool legato, bool nextTickPlays)
     {
+        lastStep_=idx;
         const Step& st = steps_[idx];
         if (st.type == kStepTie)
         {
@@ -567,7 +599,7 @@ private:
             bool already = false;
             for (int j = 0; j < sounding_; ++j) if (soundingNote_[j] == n) already = true;
             if (already) continue;
-            noteOn(n, v, off);
+            if(!manual_[n])noteOn(n, v, off);
             soundingNote_[sounding_++] = (uint8_t)n;
         }
         scheduleGate(off, legato, nextTickPlays);
@@ -587,13 +619,24 @@ private:
 
     void releaseSounding(int off)
     {
-        for (int j = 0; j < sounding_; ++j) noteOff(soundingNote_[j], off);
+        for (int j = 0; j < sounding_; ++j) if(!manual_[soundingNote_[j]])noteOff(soundingNote_[j], off);
         sounding_ = 0;
     }
 
     uint32_t rand() { rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5; return rng_; }
 
     // ---- data -----------------------------------------------------------------------
+    // A sequenced and a live key of the same pitch share one note-off.
+    bool manual_[128]{};
+    int lastStep_=-1;
+    bool loopNote(int note) const {
+        for(int j=0;j<sounding_;j++)if(soundingNote_[j]==note)return true;
+        return false;
+    }
+    void releaseManual(int note,int off){
+        manual_[note]=false;
+        if(!loopNote(note))noteOff(note,off);
+    }
     Step steps_[kMaxSteps];
     int length_ = 0;
     std::atomic<uint32_t> editVersion_{0};

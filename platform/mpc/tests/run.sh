@@ -32,4 +32,4 @@ python3 tests/resonance.py
 # The scaled Vault 1.1 artwork has two documented SDK size advisories.
 python3 ../../third_party/mpc-plugin-sdk/tools/validate.py CFMatrix >"$T/report"
 cat "$T/report"
-if grep '^WARN' "$T/report" | grep -Ev '^WARN +TUI.json: (10 labels with text smaller than 22 px|33 controls smaller than 48 x 48 px)'; then exit 1; fi
+if grep '^WARN' "$T/report" | grep -Ev '^WARN +TUI.json: (6 labels with text smaller than 22 px|27 controls smaller than 48 x 48 px)'; then exit 1; fi

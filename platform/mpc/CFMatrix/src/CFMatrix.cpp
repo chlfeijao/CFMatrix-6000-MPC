@@ -513,6 +513,11 @@ public:
         for(int i=0;i<16;i++){
             add("Track Volume",0,100,100);add("Track Mute",0,1,0);add("Track Solo",0,1,0);
         }
+        add("Live over Hold",0,1,0);
+        for(int i=0;i<16;i++)add("Track meter",0,20,0);
+        for(int i=0;i<8;i++)add("Step note",0,1,0);
+        add("Chord",0,1,0);
+        for(int i=0;i<8;i++)add("Playhead",0,1,0);
         for(int i=0;i<16;i++){
             parts[i].voice=currentVoice();mx_synth_init(&parts[i].engine,nullptr,nullptr);
         }
@@ -530,6 +535,21 @@ public:
     ~CFMatrix() override {browser.stop();}
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
+        if(i==584){out=n?"ON":"OFF";return true;}
+        if(i>=601&&i<=609){
+            auto pitch=[](int k){char b[12];cf::endlessNoteName(k,b,sizeof b);return std::string(b);};
+            int pos=cursorStep.load();
+            if(i==609){
+                out=pos?"STEP "+std::to_string(pos)+"   ":"READY";
+                for(auto& v:chord){int c=v.load();if(c)out+=" "+pitch(c-1);}
+            }else{
+                int k=i-601,code=pad[k].load();
+                out=std::to_string(std::max(0,pos-1)/8*8+k+1)+"  ";
+                out+=!code?"–":code==258?"TIE":code==257?"REST":pitch((code-1)%128)+(code>128?"+":"");
+            }
+            return true;
+        }
+        if(i>=585)return false;
         if(i>=536){
             out=(i-536)/3>=capacity?"--":(i-536)%3==0?std::to_string(n)+"%":n?"ON":"OFF";
             return true;
@@ -587,7 +607,7 @@ public:
             float last=scrollValue.exchange(raw);
             if(raw!=last)scrollTicks.fetch_add(raw>last?1:-1);
         }
-        if((i>=Vault&&i<498)||i>=524||i<=126||(i>=498&&i<=500))inputPending.store(true);
+        if((i>=Vault&&i<498)||(i>=524&&i<=584)||i<=126||(i>=498&&i<=500))inputPending.store(true);
         if(i==Age&&numParams()>203)set(203,v>0.f?1:0);
         if(i==203&&v>.5f&&getInt(Age)==0)set(Age,25);
         if(i==0&&!patches.empty()){
@@ -688,6 +708,7 @@ public:
             }
             phase+=step;int advance=int(phase);cursor+=advance;phase-=advance;
         }
+        updateMeters(ctx.numFrames);
         dest=nullptr;
     }
 };

@@ -6,12 +6,13 @@ struct Part {
     mx_synth_t engine{};
     Voice voice{};
     uint8_t knobs[11]={2,50,80,0,0,0,3,0,0,60,0};
+    float peak=0;
     int volume=100;
     int preset=100,n=0,next=0;
     mpc::MidiEvent events[1024];
     bool awake=false,mute=false,solo=false,external=false;
     void silence(){
-        seq.resetPlayback();awake=false;
+        peak=0;seq.resetPlayback();awake=false;
         mx_machine_init(&engine.m,nullptr,nullptr);
         os_ram_power_on(&engine.m);
         memcpy(engine.m.ram+OS_EDIT,voice.data(),134);
@@ -174,12 +175,15 @@ void sequence(mpc::ProcessContext& ctx){
         cf::EndlessSettings s;
         s.enabled=i<live;s.rec=s.enabled&&selected&&getBool(502);
         s.hold=getBool(503);s.crank=getBool(504);
+        s.overlay=s.enabled&&s.hold&&getBool(584)&&!getBool(502);
+        s.monitor=s.overlay&&selected;
         s.noteValue=a[0];s.swing=a[1]*.01f;s.gate=a[2]*.01f;s.direction=a[3];s.pattern=a[4];
         s.rotate=a[5];s.octave=int(a[6])-3;s.velMode=a[7];s.crankPos=a[8];s.root=a[9];s.clockBpm=a[10]?a[10]+19:0;
         s.addRest=selected&&tap[0];s.addTie=selected&&tap[1];s.undo=selected&&tap[2];s.clear=selected&&tap[3];
         bool feed=s.enabled&&(selected||(!getBool(502)&&p.seq.length()>0));
         p.next=0;
         p.n=p.seq.process(s,ctx.transport,ctx.numFrames,ctx.midi,feed?ctx.numMidiEvents:0,p.events,1024);
+        if(selected)showSteps(p.seq);
         if(selected&&lengthDisplay.exchange(p.seq.length())!=p.seq.length()){diskStatus=0;requestDisplayUpdate();}
         if(s.enabled){
             auto edit=p.engine.m.ram+OS_EDIT;
@@ -212,6 +216,47 @@ void mixParts(){
         e.body=synth.body;e.drive=synth.drive;e.res_comp=synth.res_comp;
         float tmp[32];mx_synth_render(&e,tmp,32);
         if(p.mute||(solo&&!p.solo))continue;
-        for(int j=0;j<32;j++)block[j]+=tmp[j]*(p.volume*.01f)/std::sqrt(float(live));
+        const float gain=p.volume*.01f, scale=gain/std::sqrt(float(live));
+        for(int j=0;j<32;j++){
+            p.peak=std::max(p.peak,std::fabs(tmp[j]*gain));
+            block[j]+=tmp[j]*scale;
+        }
     }
+}
+
+// UI snapshots, never read the mutable sequencer from the display thread.
+std::atomic<int> pad[8]{}, chord[6]{}, cursorStep{0};
+int meterTime=0;
+void showSteps(const cf::EndlessSeq& seq){
+    int pos=seq.cursor(),base=std::max(0,pos)/8*8;
+    bool changed=cursorStep.exchange(pos+1)!=pos+1;
+    for(int j=0;j<8;j++){
+        int index=base+j;
+        auto st=seq.preview(index);
+        int code=st.count?1+st.note[0]+(st.count>1?128:0):
+            index>=seq.length()?0:st.type==cf::EndlessSeq::kStepTie?258:257;
+        changed|=pad[j].exchange(code)!=code;
+        if(index==std::max(pos,0))for(int k=0;k<6;k++){
+            int n=k<st.count?1+st.note[k]:0;
+            changed|=chord[k].exchange(n)!=n;
+        }
+        int led=index==pos&&(seq.isRunning()||(getBool(501)&&getBool(502)));
+        if(getInt(610+j)!=led){set(610+j,led);changed=true;}
+    }
+    if(changed)requestDisplayUpdate();
+}
+void updateMeters(int frames){
+    meterTime+=frames;
+    if(meterTime<2205)return;
+    meterTime=0;
+    bool changed=false;
+    for(int i=0;i<capacity;i++){
+        auto& p=parts[i];
+        int level=p.peak>0.001f?std::clamp(20+int(std::floor(20.f*std::log10(p.peak)/3.f)),1,20):0;
+        p.peak=0;
+        int now=getInt(585+i);
+        level=std::max(level,now-2);
+        if(level!=now){set(585+i,level);changed=true;}
+    }
+    if(changed)requestDisplayUpdate();
 }

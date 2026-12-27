@@ -38,3 +38,7 @@ The MIDI step sequencer in `platform/mpc/CFMatrix/src/endless_seq.h` comes from 
 ### Catálogo do Matrix-1000
 
 Os nomes dos programas 200–999 em `patchbook.inc` seguem o Matrix-1000 Patch Book da Oberheim fornecido pelo usuário para identificação dos timbres. O PDF e as imagens de ROM não integram os pacotes. A licença do código não concede direitos sobre esses materiais.
+
+### CFMatrix MPC 1.0.5
+
+A adaptação do sequenciador de CFSample inclui monitoramento MIDI em LIVE e leitura dos passos. O módulo mantém a licença MIT em `platform/mpc/LICENSE-ENDLESS`. A integração dos medidores e os gráficos criados pelo gerador do painel seguem a licença do projeto.

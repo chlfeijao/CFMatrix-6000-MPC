@@ -1,4 +1,4 @@
-# CFMatrix 6000 Heritage · 1.0.4
+# CFMatrix 6000 Heritage · 1.0.5
 
 Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 24 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
@@ -51,7 +51,15 @@ Copie os bancos da antiga pasta `Patches` para `DATA` dentro da pasta do plugin.
 
 **FAV +** salva um SYX individual em `DATA/Favorites`. **FAVORITES** abre a pasta, inclusive vazia. Selecione um timbre antes de tocar em **FAV −**. A remoção confere nome e conteúdo da cópia criada pelo plugin. Alterar o timbre ou renomear o arquivo pode impedir a remoção. Com Step Sequencer ligado, os favoritos usam o timbre da pista selecionada.
 
+Na VAULT, **PATCH ROM** fica à esquerda e **RECARREGAR** à direita. O rodapé mantém FAV −, FAVORITES e FAV +. A seleção aparece na lista de patches.
+
 ## Step Sequencer
+
+**Para improvisar sobre o loop**, ligue PLAY e HOLD, desligue REC e ligue LIVE. Toque com o timbre da pista selecionada. A sequência mantém a transposição em curso. Com o loop parado, a primeira tecla inicia a sequência no tom gravado. LIVE e a sequência compartilham as seis vozes da pista. Para voltar a transpor, desligue LIVE.
+
+**NOTE MONITOR** mostra a nota ou as notas do acorde durante a gravação. A faixa de oito passos acompanha a posição atual. O sinal + identifica acordes. O total em STEPS aumenta ao soltar a última tecla ou inserir REST ou TIE. Os indicadores de passos são de leitura.
+
+**Mixers**. Arraste o fader vertical ou use o Q-Link indicado. MUTE e SOLO ficam abaixo de cada canal. As barras mostram picos após o fader e o silenciamento, antes da soma e dos efeitos. Cada segmento representa 3 dB, com 0 dBFS no topo. A leitura é de pico digital e não segue a balística de um VU analógico.
 
 Os quatro pots em modo Screen seguem os marcadores A1–A4, B1–B4, C1–C4 e D1–D4. Os grupos correspondem respectivamente aos Q-Links 13–16, 9–12, 5–8 e 1–4. Na VAULT, A1 percorre a lista ativa, A2 muda o banco, A3 muda o arquivo e A4 muda a página.
 
@@ -61,9 +69,9 @@ A barra inferior oferece **MAIN**, **STEP SEQUENCER**, **BROWSER** e **FILTER**.
 
 **PATCH ROM** na VAULT abre os bancos 2 a 9, com os programas 200–999 identificados pelo Matrix-1000 Patch Book. Extraia o BIN de 65.536 bytes do RAR para `DATA/Roms` na pasta do plugin. A imagem Presets 1C pode manter o nome original ou usar `PATCH.bin`. Crie uma nova instância após instalar a imagem. Selecione o banco à esquerda e o timbre à direita. **RECARREGAR** volta às pastas de bancos SYX e MID. A pasta Roms é reservada às imagens e não aparece como banco.
 
-1. Ligue **SEQ**, selecione de 1 a 4 pistas na Gen 1 ou de 1 a 16 na Gen 2 em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
+1. Ligue **PLAY**, selecione de 1 a 4 pistas na Gen 1 ou de 1 a 16 na Gen 2 em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha PLAY ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
 2. Ligue **REC**. Solte todas as teclas para concluir cada nota ou acorde de até seis notas. Cada pista aceita até 128 passos. REST insere pausa, TIE prolonga e UNDO desfaz o último passo. C1, C#1 e D1 acionam essas funções na gravação. CLEAR limpa a pista atual.
-3. Desligue REC e toque a nota ROOT para disparar as pistas na altura gravada. Outras notas transpõem. HOLD mantém a execução. CRANK permite avançar manualmente com CRANK POS. CLOCK em MPC acompanha a grade com o transporte em execução. Arraste para escolher andamento próprio.
+3. Desligue REC e toque a nota ROOT para disparar as pistas na altura gravada. Com LIVE desligado, outras notas transpõem. HOLD mantém a execução. CRANK permite avançar manualmente com CRANK POS. CLOCK em MPC acompanha a grade com o transporte em execução. Arraste para escolher andamento próprio.
 4. Arraste o número de **SEQ FILE** para selecionar um dos 99 arquivos. **SAVE** substitui a sequência desse número em `DATA/Sequence-N.cfs`. **LOAD** recupera as pistas, timbres e ajustes. Use SAVE antes de fechar o projeto. Preserve os arquivos CFS junto com os bancos.
 
 A reprodução usa um motor nativo de seis vozes por pista acionada, com efeitos compartilhados. O modo OS ROM vale para o instrumento principal. A carga aumenta com o número de pistas e os efeitos. Comece com uma ou duas pistas e volume baixo. Os testes de 16 pistas ocorreram em computador, sem medição de desempenho no MPC Key 61.
@@ -82,7 +90,7 @@ No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interr
 
 O teste de referência usa GOLDWALL, nota MIDI 36, velocidade 95, corte 120, FM, pressão, acompanhamento de teclado e ENV 1 do VCF zerados. Em ressonâncias 0 e 48, a queda medida passou de 6,78 para 0,01 dB RMS com RES COMP. No valor 63 houve aumento de 0,32 dB. Não há comparação calibrada com o instrumento físico.
 
-O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com a imagem 1C fornecida localmente. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta dez textos abaixo de 22 px e 33 controles menores que 48 × 48 px. Confira leitura, toque e encoder no teclado físico.
+O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com a imagem 1C fornecida localmente. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta seis textos abaixo de 22 px e 27 controles menores que 48 × 48 px. Confira leitura, toque e encoder no teclado físico.
 
 ## Compilação a partir da raiz do código
 
