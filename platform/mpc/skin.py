@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild 1.0.3 controls using the user's original 0.1.3 panel resources."""
+"""Rebuild 1.0.4 controls using the user's original 0.1.3 panel resources."""
 from generate import *
 from copy import deepcopy
 from PIL import Image,ImageDraw,ImageFont
@@ -213,9 +213,9 @@ for page,mapping in zip(tabs,maps):
   for x,i in [(210,498),(484,499),(746,500),(141,501)]:badge(x,5 if i!=501 else 70,i)
   for j,id in enumerate(seqids):badge(279+314*(j%4),169+118*(j//4),id)
  elif page is tab:
-  for x,y,i in [(473,174,464),(224,29,532),(847,29,533),(586,377,534)]:badge(x,y,i)
+  for x,y,i in [(473,174,464),(224,29,532),(847,29,533),(920,29,534)]:badge(x,y,i)
   for i in range(3):
-   c=control(encoder,'Vault Q'+str(i+2),532+i,box(*[(210,18,62,48),(838,18,62,48),(580,381,48,48)][i]))
+   c=control(encoder,'Vault Q'+str(i+2),532+i,box(*[(210,18,62,48),(838,18,62,48),(914,18,48,48)][i]))
    c['componentData']['type']='vaultQ'+str(i)
    v=deepcopy(rot)
    for a in v['componentsData']:a['bounds']['bounds']='0 0 '+ ' '.join(c['bounds']['bounds'].split()[2:])
@@ -229,5 +229,99 @@ for page,mapping in zip(tabs,maps):
    id=int(c['handle remapping']['map'][0]['value'].split()[1])
    badge(x+w-40,y+4,id)
  bg.save(path)
+# Navigation generated after all base tabs.
+# 8 sub-tabs under the first function key. The last three are mixers and VAULT.
+for m in range(2):
+ t=deepcopy(tab);t.update(tabName='MIXER '+str(m*8+1)+'-'+str(m*8+8),fnKeySubIndex=5+m,qlinkBoundsData=[])
+ ch=rows(t);del ch[1:]
+ file='mix'+str(m)+'.png';ch[0]['componentData']['data']['image']=file
+ bg=Image.new('RGB',(1280,628),'#141c29');d=ImageDraw.Draw(bg)
+ txt(25,42,t['tabName'],32);txt(390,42,'TRACK LEVELS     /     MUTE     /     SOLO',21,blue)
+ bg.paste(logo,(1010,18))
+ links={'Q-Link '+str(k):-1 for k in range(1,17)}
+ for k in range(8):
+  n=m*8+k;i=536+3*n;x=16+314*(k%4);y=88+(k//4)*265
+  links['Q-Link '+str(13+k%4-4*(k//4))]=i
+  d.rounded_rectangle((x,y,x+301,y+246),10,'#1b2739','#46688b',2)
+  txt(x+20,y+32,'TRACK  %02d'%(n+1),24);txt(x+249,y+32,'AB'[k//4]+str(k%4+1),21,blue)
+  txt(x+117,y+87,'VOLUME',18,blue)
+  ch.append(control(encoder,'Level '+str(n+1),i,box(x,y+52,306,115)))
+  for j,name in enumerate(['MUTE','SOLO']):
+   xx=x+9+144*j
+   d.rounded_rectangle((xx,y+171,xx+139,y+232),6,'#203e59','#6b92b4')
+   txt(xx+9,y+201,name,18)
+   value(i+1+j,xx+74,y+174,63,55);push(i+1+j,xx,y+171,139,61)
+ bg.save(out/file)
+ tabs.insert(5+m,t);maps.insert(5+m,{'Tab':1,'SubTab':6+m,'Bank Direction':'RowTopDown','Q-Links':links})
+tab['fnKeySubIndex']=7;maps[7]['SubTab']=8
+ch=rows(tab);bg=Image.open(out/'spv_bg.png').convert('RGB');d=ImageDraw.Draw(bg)
+d.rectangle((705,560,1055,624),fill='#191d28')
+key(535,724,565,170,52,'PATCH ROM',True)
+d.rectangle((1057,561,1256,623),fill='#191d28')
+for c in ch:
+ if c['componentData']['name'] in ('refresh','refresh text'):c['bounds']['bounds']='910 566 178 52'
+bg.paste(logo.resize((157,30)),(1100,576));bg.save(out/'spv_bg.png')
+# Scale the vertical axis only to reserve a fixed touch strip.
+def shorter(s):
+ x,y,w,h=map(int,s.split())
+ return box(x,round(y*580/628),w,round((y+h)*580/628)-round(y*580/628))
+for item in defs:
+ for c in item['value']['componentsData']:
+  if c['bounds']['boundsType']=='Absolute':c['bounds']['bounds']=shorter(c['bounds']['bounds'])
+for t in tabs:
+ t['qlinkBoundsData']=[]
+ for c in rows(t):
+  c['bounds']['bounds']=shorter(c['bounds']['bounds'])
+  for r in c['handle remapping']['map']:
+   if r['value']=='CurrentSubTab':c['componentData']['data'].update(buttonId=7,numButtonsInGroup=8)
+# Non-F1 groups use shared local panels, so shortcuts never resolve to
+# unrelated sub-tabs on the host. Keep an explicit return button.
+targets=[0,4,7,3]
+for k,ix in enumerate(targets):
+ comp=deepcopy(tabs[ix]['componentDefinition'])
+ for c in comp['componentsData']:
+  for r in c['handle remapping']['map']:
+   if r['value']=='CurrentSubTab':
+    r['value']='Local/5/cfQuick';c['componentData']['data'].update(buttonId=3,numButtonsInGroup=5)
+ defs.append(dict(key='cfQuick'+str(k),value=comp))
+for t in tabs:
+ ch=rows(t);native=t['fnKeyIndex']==0
+ if not native:
+  for c in ch:
+   c['bounds'].update(version=2,additionalInvalidatingHandles=['IndexedEnabling/0/5/Local/5/cfQuick'])
+  for k in range(4):
+   c=control(encoder,'Quick '+str(k),0,'0 0 1280 580')
+   c['componentData']['type']='cfQuick'+str(k)
+   c['bounds'].update(version=2,acceptsHWFocus='Children',additionalInvalidatingHandles=[f'IndexedEnabling/{k+1}/5/Local/5/cfQuick'])
+   ch.append(c)
+ titles=['MAIN','STEP SEQUENCER','BROWSER','FILTER']+(['MIX 1–8','MIX 9–16'] if native else ['RETURN'])
+ for k,title in enumerate(titles):
+  l=round(k*1280/len(titles));w=round((k+1)*1280/len(titles))-l
+  c=control(button,'Go '+title,'CurrentSubTab' if native else 'Local/5/cfQuick',box(l,580,w,48))
+  imgs=[]
+  for on in range(2):
+   file=f'nav{len(titles)}_{k}_{on}.png';imgs.append(file)
+   bg=Image.new('RGB',(w,48),'#194474' if on else '#111b2b');d=ImageDraw.Draw(bg)
+   d.line((0,0,w,0),fill='#67baff' if on else '#365376',width=3)
+   d.line((0,0,0,48),fill='#405167')
+   txt(w//2,25,title,19,white if on else blue,'mm')
+   bg.save(out/file)
+  c['componentData']['data'].update(buttonId=([0,4,7,3,5,6][k] if native else (k+1)%5),numButtonsInGroup=8 if native else 5,offImage=imgs[0],onImage=imgs[1])
+  ch.append(c)
+# MPC draws regular images at native resolution.
+for group in [rows(t) for t in tabs]+[item['value']['componentsData'] for item in defs]:
+ for c in group:
+  kind=c['componentData']['type']
+  data=c['componentData']['data']
+  if kind not in ('Image','Button') or data.get('imageType')=='FilmStrip' or c['bounds']['boundsType']!='Absolute':continue
+  _,_,w,h=map(int,c['bounds']['bounds'].split())
+  for key in ('image','offImage','onImage'):
+   file=data.get(key)
+   if not file or file=='hit_area.png':continue
+   with Image.open(out/file) as im:
+    if im.size==(w,h) or (kind=='Button' and im.width<=w and im.height<=h):continue
+    dest=f'fit_{w}_{h}_{file}'
+    im.resize((w,h),Image.Resampling.LANCZOS).save(out/dest)
+    data[key]=dest
 for file,content in [('TUI.json',ui),('Q-Links.json',q)]:
  (out/file).write_text(json.dumps(content,indent=4,ensure_ascii=False))

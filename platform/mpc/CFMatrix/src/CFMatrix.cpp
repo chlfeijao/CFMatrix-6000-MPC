@@ -34,6 +34,12 @@ void send(uint8_t st,uint8_t a,uint8_t b){
 enum { Age=127,Level,Arp,Mode,Range,Div,Gate,Latch,Chord,Scale,Type,Key,Voicing,Seq,SeqDiv,SeqGate,Tracks };
 }
 class CFMatrix:public mpc::Plugin {
+#if defined(__arm__) || defined(CFM_GEN1_TEST)
+    static constexpr int capacity=4;
+#else
+    static constexpr int capacity=16;
+#endif
+    bool romButton=false;
     struct Bank {int source,first,end;std::string title;};
     std::vector<Bank> library;
     std::vector<int> location;
@@ -158,7 +164,7 @@ class CFMatrix:public mpc::Plugin {
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo i;
         i.name="CFMatrix 6000";i.vendor="Synth Patch Vault";
-        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1003;i.latencySamples=160;
+        i.uniqueId=MPC_FOURCC('C','f','M','6');i.version=1004;i.latencySamples=160;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     void append(std::string name,const uint8_t* bytes){
@@ -233,6 +239,7 @@ class CFMatrix:public mpc::Plugin {
         for(int j=0;j<3;j++)vaultPot[j]=getInt(532+j);
         for(int j=0;j<6;j++)arrows[j]=getBool(524+j);
         for(int j=0;j<9;j++)edges[j]=getBool(j<3?495+j:514+j);
+        romButton=getBool(535);
         inputPending=false;
         staleRequest=browser.pending();head=count=0;
         scrollValue.store(getNormalised(Vault));
@@ -263,6 +270,7 @@ class CFMatrix:public mpc::Plugin {
     }
     void browse(bool idle=false){
         arrange();
+        if(romButton!=getBool(535)){romButton=getBool(535);enqueue(42,!sounds.empty());}
         if(browser.ready()){
             if(idle&&(browser.completed==36||browser.completed==37))return;
             if(!staleRequest&&(browser.completed==36||browser.completed==37))
@@ -291,6 +299,15 @@ class CFMatrix:public mpc::Plugin {
                     if(rom.empty()||!original)put(259,rom.empty()?(images.invalidOS?1:images.zip?5:0):2);
                     if(reopenPatch)put(260,6);
                 }
+            }
+            if(!staleRequest&&browser.romNumber&&sounds.size()==65536){
+                int index=browser.romNumber-200;
+                auto& part=parts[browser.target];
+                part.preset=100;part.external=true;
+                auto name=banks::patchNames[index];
+                for(int j=0;j<8;j++)part.voice[j]=j<int(strlen(name))?name[j]:32;
+                os_unpack(sounds.data()+8192*(index/100)+80*(index%100),part.voice.data()+8);
+                if(browser.target==focusTrack){put(500,100);showPatch(part);}
             }
             if(browser.loaded&&!staleRequest){
                 auto& part=parts[browser.target];
@@ -423,7 +440,7 @@ public:
             beginBank(4,"Matrix-1000 ROM "+std::to_string(b+2));
             for(int j=0;j<100;j++){
                 uint8_t values[126];os_unpack(sounds.data()+8192*b+80*j,values);
-                append("ROM "+std::to_string((b+2)*100+j),values);
+                append(banks::patchNames[b*100+j],values);
             }
         }
         addParam(mpc::intParam("patch","Patch",0,int(patches.size())-1,0));
@@ -482,7 +499,7 @@ public:
             addParam(mpc::intParam(key,key,0,j?1:127,j?int(browser.selected[j]):64));
         }
         add("Fav Minus",0,1,0);add("Favorites",0,1,0);add("Fav Plus",0,1,0);
-        add("Parts",1,16,1);add("Part",1,16,1);add("Part Patch",0,100,100);
+        add("Parts",1,capacity,1);add("Part",1,capacity,1);add("Part Patch",0,100,100);
         for(auto name:{"Step Sequencer","Record","Hold","Crank"})add(name,0,1,0);
         add("Note Value",0,6,2);add("Swing",50,75,50);add("Step Gate",10,100,80);
         add("Direction",0,3,0);add("Pattern",0,15,0);add("Rotate",0,127,0);
@@ -492,6 +509,10 @@ public:
         for(auto name:{"Parts Down","Parts Up","Track Prev","Track Next","Sound Prev","Sound Next"})add(name,0,1,0);
         add("Mute",0,1,0);add("Solo",0,1,0);
         for(auto name:{"Vault Bank","Vault Patch","Vault Page"})add(name,0,127,64);
+        add("Patch ROM browser",0,1,0);
+        for(int i=0;i<16;i++){
+            add("Track Volume",0,100,100);add("Track Mute",0,1,0);add("Track Solo",0,1,0);
+        }
         for(int i=0;i<16;i++){
             parts[i].voice=currentVoice();mx_synth_init(&parts[i].engine,nullptr,nullptr);
         }
@@ -509,6 +530,10 @@ public:
     ~CFMatrix() override {browser.stop();}
     bool formatValue(int i,float value,std::string& out) override {
         int n=int(value+.5f);
+        if(i>=536){
+            out=(i-536)/3>=capacity?"--":(i-536)%3==0?std::to_string(n)+"%":n?"ON":"OFF";
+            return true;
+        }
         if(i==530||i==531){out=n?"ON":"OFF";return true;}
         if(i>=495){
             if(i==500){
@@ -610,7 +635,10 @@ public:
         dest=&synth;
         if(boot>0)boot-=ctx.numFrames;
         if(settle>0)settle-=ctx.numFrames;
-        navigation(ctx.numFrames);sequence(ctx);apply();refreshCurves();
+        int oldLive=live;
+        navigation(ctx.numFrames);sequence(ctx);
+        if(oldLive&&!live){startBoard();dest=&synth;}
+        apply();refreshCurves();
         cfg.arp.bpm=std::clamp(int(ctx.transport.tempoValid?ctx.transport.bpm+.5:120),40,240);
         cfg.arp.mode=getInt(Mode);cfg.arp.range=getInt(Range);cfg.arp.div=getInt(Div);
         cfg.arp.gate=getInt(Gate);cfg.arp.latch=getInt(Latch);
@@ -645,7 +673,10 @@ public:
                 synth.body+=(body-synth.body)*.05f;
                 synth.drive+=(drive-synth.drive)*.05f;
                 if(pos==128){runEffects();pos=0;}
-                pf_run(&perf,32);mx_synth_render(&synth,block,32);if(live)mixParts();cursor-=32;
+                if(live){
+                    std::fill_n(block,32,0.f);mixParts();
+                }else{pf_run(&perf,32);mx_synth_render(&synth,block,32);}
+                cursor-=32;
                 std::copy_n(block,32,in+pos);pos+=32;
             }
             gain+=(vol-gain)*.002f;

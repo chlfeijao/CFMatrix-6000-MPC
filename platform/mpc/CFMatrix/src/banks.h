@@ -63,9 +63,16 @@ template<class Emit> void parse(const Bytes& b,Emit emit){
             if(!read(n)||n>end-i)return;
             if(status==240)f={240};
             if(status!=255){
-                if(n<=275-f.size())f.insert(f.end(),b.begin()+i,b.begin()+i+n);
-                else f.clear();
-                if(!f.empty()&&f.back()==247){emit(f);f.clear();}
+                // SMF F7 escape events can contain several complete SYX messages.
+                for(size_t k=i;k<i+n;k++){
+                    auto v=b[k];
+                    if(v==240)f={240};
+                    else if(!f.empty()&&v<248){
+                        if(f.size()>=275){f.clear();continue;}
+                        f.push_back(v);
+                        if(v==247){emit(f);f.clear();}
+                    }
+                }
             }
             i+=n;status=0;
         }
@@ -118,11 +125,21 @@ inline std::string resolvePlugin(std::string path){
                 for(auto& volume:entries(dir))roots.push_back(volume);
         }
     }
+    if(auto mounts=fopen("/proc/self/mounts","r")){
+        char line[8192],pathbuf[4096];
+        while(fgets(line,sizeof line,mounts))if(sscanf(line,"%*s %4095s",pathbuf)==1){
+            std::string p=pathbuf;
+            if(p.find("/media/")&&p.find("/mnt/")&&p.find("/run/media/")&&strncmp(line,"/dev/",5))continue;
+            for(size_t k;(k=p.find("\\040"))!=std::string::npos;)p.replace(k,4," ");
+            roots.push_back(p);
+        }
+        fclose(mounts);
+    }
     std::string found;
     for(auto& root:roots){
         auto dir=root+"/VST2 Plugins/Synth Patch Vault - VST - CFMatrix 6000";
         if(child(dir,"DATA").empty())continue;
-        if(!found.empty())return path; // Never write to an ambiguous fallback.
+        if(!found.empty()&&found!=dir)return path; // Never write to an ambiguous fallback.
         found=dir;
     }
     return found.empty()?path:found;
@@ -215,6 +232,12 @@ inline ImageType loadImage(const std::string& path,Bytes& b){
     if(lstat(path.c_str(),&st)||!S_ISREG(st.st_mode))return ImageType::Unknown;
     auto name=base(path);
     bool patch=!strcasecmp(name.c_str(),"PATCH.bin")||!strcasecmp(name.c_str(),"PATCH.rom");
+    // Identify the supplied 1C image even after a rename.
+    if(!patch&&known&&st.st_size==65536){
+        auto f=fopen(path.c_str(),"rb");if(!f)return ImageType::InvalidPatch;
+        b.resize(65536);auto n=fread(b.data(),1,b.size(),f);fclose(f);
+        return n==b.size()&&crc32(b)==0x63cafe10u?ImageType::Patch:ImageType::InvalidPatch;
+    }
     auto invalid=patch?ImageType::InvalidPatch:ImageType::InvalidOS;
     if(st.st_size!=(patch?65536:32768))return known?invalid:ImageType::Unknown;
     FILE* f=fopen(path.c_str(),"rb");if(!f)return invalid;

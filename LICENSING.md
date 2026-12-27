@@ -34,3 +34,7 @@ The VAULT tab uses the catalog and controls headers and artwork supplied by Carl
 ### Step Sequencer
 
 The MIDI step sequencer in `platform/mpc/CFMatrix/src/endless_seq.h` comes from CFSample-Suite, Synth Patch Vault / Carlos H L Feijão, version 1.2.0 (MIT). See [MIT terms](platform/mpc/LICENSE-ENDLESS). CFMatrix adds 16-part playback, storage, routing and controls under GPL-3.0-only.
+
+### Catálogo do Matrix-1000
+
+Os nomes dos programas 200–999 em `patchbook.inc` seguem o Matrix-1000 Patch Book da Oberheim fornecido pelo usuário para identificação dos timbres. O PDF e as imagens de ROM não integram os pacotes. A licença do código não concede direitos sobre esses materiais.

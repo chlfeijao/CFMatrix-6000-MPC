@@ -9,6 +9,10 @@
 #include <unistd.h>
 
 namespace banks {
+inline constexpr const char* patchNames[]={
+#include "patchbook.inc"
+};
+static_assert(std::size(patchNames)==800);
 inline constexpr const char* vaultKeys[]={
 #include "vault/keys.inc"
 };
@@ -21,7 +25,20 @@ class Browser {
     std::vector<Voice> banksByTrack[16];
     size_t positions[16]{};
 
-    bool failed=false;
+    bool failed=false,romView=false;
+    void openROM(){
+        spv::Catalog catalog;
+        for(int bank=2;bank<=9;bank++){
+            spv::Bank row{"ROM "+std::to_string(bank)+"00",{}};
+            for(int j=0;j<100;j++){
+                int n=bank*100+j;
+                row.files.push_back({std::to_string(n),patchNames[n-200],"ROM"});
+            }
+            catalog.push_back(std::move(row));
+        }
+        vault.replace(std::move(catalog));vault.focus(spv::Lane::Patches);
+        romView=true;
+    }
     spv::Browser vault{load,this};
     spv::Controls controls;
     std::atomic<int> command{-1};
@@ -32,6 +49,10 @@ class Browser {
 
     static bool load(void* owner,const spv::fs::path& path){
         auto& b=*static_cast<Browser*>(owner);
+        if(b.romView){
+            b.romNumber=atoi(path.c_str());
+            return b.romNumber>=200&&b.romNumber<=999;
+        }
         b.failed=true;
         struct stat st{};
         if(lstat(path.c_str(),&st)||!S_ISREG(st.st_mode)||st.st_size<=0||st.st_size>2097152)return false;
@@ -56,7 +77,16 @@ class Browser {
             lines[i]=controls.get(vaultKeys[i]);
             selected[i]=controls.get(std::string(vaultKeys[i])+"_on")=="1";
         }
-        if(plugin.empty())lines[27]="DATA / PLUGIN NOT FOUND";
+        if(romView){
+            int start=200+vault.index(spv::Lane::Banks)*100+vault.start(spv::Lane::Patches);
+            for(int i=0;i<10;i++)lines[14+i]=std::to_string(start+i)+"   "+patchNames[start+i-200];
+            lines[27]="PATCH ROM / "+vault.current()->path.string()+" "+vault.current()->name;
+        }
+        if(!romView&&vault.catalog().empty()&&!plugin.empty()){
+            auto data=spv::dataRoot(plugin);
+            lines[27]=banks::directory(data.string())?"DATA EMPTY / CHECK FOLDERS":"NO DATA / "+plugin;
+        }
+        if(plugin.empty()&&!romView)lines[27]="DATA / PLUGIN NOT FOUND";
         if(failed)lines[27]="Erro ao carregar / "+lines[27];
     }
     void disk(int c){
@@ -104,6 +134,8 @@ class Browser {
                 if(fclose(f)||!ok){unlink(path.c_str());return;}
             }else return;
         }
+        if(romView&&c!=34){success=true;return;}
+        romView=false;
         success=controls.refresh();
         if(c==34||c==33)for(int i=0;i<vault.size(spv::Lane::Banks);i++)
             if(vault.catalog()[i].name=="Favorites"){
@@ -113,6 +145,11 @@ class Browser {
     void handle(int c){
         loaded=refreshed=failed=false;
         completed=c;success=false;
+        romNumber=0;
+        if(c==42){
+            if(!amount){publish();lines[27]="PATCH ROM MISSING";return;}
+            openROM();publish();return;
+        }
         if(c>=39){
             if(c==41)vault.page(amount);
             else{
@@ -136,6 +173,7 @@ class Browser {
             return;
         }
         if(c==28){
+            romView=false;
             plugin=resolvePlugin(plugin);controls.relocate(plugin);
             images.scan(Storage(plugin));refreshed=true;
         }
@@ -168,7 +206,7 @@ public:
     Images images;
     Voice voice{},favorite{};
     Bytes song;
-    int completed=-1,target=0;
+    int completed=-1,target=0,romNumber=0;
     bool success=false;
     explicit Browser(std::string location):plugin(std::move(location)),
         controls(vault,plugin.empty()?"/":plugin,{"syx","mid","midi"}){

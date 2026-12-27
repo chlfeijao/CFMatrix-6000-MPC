@@ -18,9 +18,12 @@ for tab in tabs:
         typ=row['componentData']['type']
         types[typ]+=1
         for ref in row['handle remapping']['map']:
+            if ref['value']=='Local/5/cfQuick':
+                assert row['componentData']['data']['numButtonsInGroup']==5
+                continue
             if ref['value']=='CurrentSubTab':
                 b=row['componentData']['data']
-                assert b['numButtonsInGroup']==6 and 0<=b['buttonId']<6
+                assert b['numButtonsInGroup']==8 and 0<=b['buttonId']<8
                 continue
             i=int(ref['value'].split()[1])
             assert i in range(len(params))
@@ -28,21 +31,23 @@ for tab in tabs:
             used.add(i)
     for n,i in enumerate(ids):
         if i in targets and tab["tabName"]!="PATCHES":assert {304+2*n,305+2*n}<=targets
-assert set(ids)-used=={253} and set(range(464,535))<=used and set(range(1,159))<=used
-assert len(params)==535 and len(tabs)==22 and len(ids)==65
+assert set(ids)-used=={253} and set(range(464,584))<=used and set(range(1,159))<=used
+assert len(params)==584 and len(tabs)==24 and len(ids)==65
 print(len(tabs),'pages, no overlays, checked bounds and parameter links:',types)
-assert tabs[5]['tabName']=='VAULT' and not any(t['tabName'] in ('FILES','SSD') for t in tabs)
-vault=tabs[5]['componentDefinition']['componentsData']
+assert tabs[7]['tabName']=='VAULT' and not any(t['tabName'] in ('FILES','SSD') for t in tabs)
+vault=tabs[7]['componentDefinition']['componentsData']
 assert [r['handle remapping']['map'][0]['value'] for r in vault if r['bounds']['acceptsHWFocus']=='Yes']==['Parameter 464']
-m=json.loads((root/'skins/Q-Links.json').read_text())['Screen Mode Q-Links']['map'][5]
-assert m['SubTab']==6 and m['Bank Direction']=='RowTopDown'
+m=json.loads((root/'skins/Q-Links.json').read_text())['Screen Mode Q-Links']['map'][7]
+assert m['SubTab']==8 and m['Bank Direction']=='RowTopDown'
 assert {k:v for k,v in m['Q-Links'].items() if v!=-1}=={'Q-Link 13':464,'Q-Link 14':532,'Q-Link 15':533,'Q-Link 16':534}
-buttons={int(c['handle remapping']['map'][0]['value'].split()[1])-464:tuple(map(int,c['bounds']['bounds'].split())) for c in vault if c['componentData']['type']=='Button'}
+buttons={int(c['handle remapping']['map'][0]['value'].split()[1])-464:tuple(map(int,c['bounds']['bounds'].split())) for c in vault if c['componentData']['type']=='Button' and c['handle remapping']['map'][0]['value'].startswith('Parameter ')}
+def original(x,y,w,h):
+    return x,round(y*580/628),w,round((y+h)*580/628)-round(y*580/628)
 for n in range(10):
-    assert buttons[3+n]==(44,86+45*n,404,45)
-    assert buttons[14+n]==(648,86+45*n,588,45)
-assert buttons[29]==(487,435,57,48) and buttons[30]==(552,435,57,48)
-assert buttons[24]==(487,499,57,48) and buttons[25]==(552,499,57,48)
-assert buttons[1]==(485,198,126,37) and buttons[28]==(1060,568,188,44)
+    assert buttons[3+n]==original(44,86+45*n,404,45)
+    assert buttons[14+n]==original(648,86+45*n,588,45)
+assert buttons[29]==original(487,435,57,48) and buttons[30]==original(552,435,57,48)
+assert buttons[24]==original(487,499,57,48) and buttons[25]==original(552,499,57,48)
+assert buttons[1]==original(485,198,126,37) and buttons[28]==original(910,566,178,52)
 assert not (set(range(458,464))&used)
-print('PASS: single VAULT, original kit geometry, 31 bindings, Q-Link 13, favorites')
+print('PASS: single VAULT, scaled kit geometry, PATCH ROM, Q-Link 13, favorites')

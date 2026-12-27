@@ -1,6 +1,6 @@
-# CFMatrix 6000 Heritage · 1.0.3
+# CFMatrix 6000 Heritage · 1.0.4
 
-Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 22 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
+Instrumento externo para o AKAI MPC Key 61 com MPC OS 3.11. O pacote inclui ARM32 e ARM64, interface com 24 telas e o ícone soundsmode.png. Validado no simulador do SDK. O teclado físico ainda não foi testado. O teste da ROM 1.11 ocorreu no computador. Use volume baixo e um projeto de teste. Esta versão pode tocar sensivelmente mais alto que a 0.1.0.
 
 ## Instalação e atualização
 
@@ -57,7 +57,11 @@ Os quatro pots em modo Screen seguem os marcadores A1–A4, B1–B4, C1–C4 e D
 
 MUTE silencia a pista atual. SOLO deixa tocar somente as pistas em solo. MUTE tem prioridade. As edições dos parâmetros do timbre geram cópias SYX em `DATA/USER` após cerca de 750 ms sem mudanças. Confira USER / SAVED na VAULT. O banco original é preservado. A pasta Roms permanece oculta. Para recuperar todas as pistas e os estados Mute e Solo, use SAVE e LOAD. A versão atual lê os arquivos CFS anteriores. Guarde uma cópia antes de gravar no formato novo.
 
-1. Ligue **SEQ**, selecione de 1 a 16 pistas em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
+A barra inferior oferece **MAIN**, **STEP SEQUENCER**, **BROWSER** e **FILTER**. Nos demais grupos, **RETURN** volta à página de origem e os Q-Links continuam associados ao grupo original. Após o sequenciador vêm os mixers 1–8 e 9–16 com volume, mute e solo. A VAULT encerra esse grupo. Na Gen 1 (ARM32, incluindo Key 61), as pistas 5–16 ficam indisponíveis. Na Gen 2 (ARM64), as 16 estão disponíveis.
+
+**PATCH ROM** na VAULT abre os bancos 2 a 9, com os programas 200–999 identificados pelo Matrix-1000 Patch Book. Extraia o BIN de 65.536 bytes do RAR para `DATA/Roms` na pasta do plugin. A imagem Presets 1C pode manter o nome original ou usar `PATCH.bin`. Crie uma nova instância após instalar a imagem. Selecione o banco à esquerda e o timbre à direita. **RECARREGAR** volta às pastas de bancos SYX e MID. A pasta Roms é reservada às imagens e não aparece como banco.
+
+1. Ligue **SEQ**, selecione de 1 a 4 pistas na Gen 1 ou de 1 a 16 na Gen 2 em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
 2. Ligue **REC**. Solte todas as teclas para concluir cada nota ou acorde de até seis notas. Cada pista aceita até 128 passos. REST insere pausa, TIE prolonga e UNDO desfaz o último passo. C1, C#1 e D1 acionam essas funções na gravação. CLEAR limpa a pista atual.
 3. Desligue REC e toque a nota ROOT para disparar as pistas na altura gravada. Outras notas transpõem. HOLD mantém a execução. CRANK permite avançar manualmente com CRANK POS. CLOCK em MPC acompanha a grade com o transporte em execução. Arraste para escolher andamento próprio.
 4. Arraste o número de **SEQ FILE** para selecionar um dos 99 arquivos. **SAVE** substitui a sequência desse número em `DATA/Sequence-N.cfs`. **LOAD** recupera as pistas, timbres e ajustes. Use SAVE antes de fechar o projeto. Preserve os arquivos CFS junto com os bancos.
@@ -70,7 +74,7 @@ A reprodução usa um motor nativo de seis vozes por pista acionada, com efeitos
 No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interruptores são independentes. Deixe ambos desligados para trabalhar somente com o motor nativo e SYX/MID. Troque de modo com as teclas soltas e o transporte parado, pois a placa emulada é reiniciada.
 
 - OS ROM reconhece qualquer arquivo `.bin` ou `.rom` em `DATA/Roms` com o conteúdo do Matrix-1000 1.11, 32.768 bytes e CRC-32 0B56BF5C. Use a imagem binária descompactada. As versões 1.13 a 1.21 e os firmwares do Matrix-6 e 6R não são compatíveis com este modo. Os bancos SYX e MIDI desses modelos continuam disponíveis com o motor interno. O modo experimental usa o 6809 e envia o patch ao buffer de edição por SysEx. Aguarde a inicialização antes de tocar. Há atraso ao editar e trocas rápidas podem interromper notas. ACTIVE indica que a imagem foi selecionada e passou o tempo de inicialização, sem confirmar a resposta da ROM.
-- PATCH ROM usa `DATA/Roms/PATCH.bin` ou `PATCH.rom`, 65.536 bytes. Há verificação de tamanho e rejeição de conteúdo uniforme, sem autenticação dos timbres. Depois de ligar, use os índices 100 a 899 no teclado numérico para acessar os oito bancos 2 a 9. Os programas usam nomes numéricos. Ao desligar com um programa de ROM selecionado o plugin retorna a 000.
+- O leitor também aceita o nome PATCH.rom. No seletor de programas do host, os 100 timbres internos precedem os 800 de ROM.
 - MISSING indica ausência, INVALID indica rejeição, UNZIP pede que você descompacte o ZIP no computador e READY indica arquivo disponível. Ligue os interruptores na subaba ROM.
 - RECARREGAR na VAULT permite detectar uma imagem de sistema antes ausente. Para substituir uma ROM já carregada, adicionar a ROM de timbres (REOPEN), crie uma nova instância do plugin. Arquivos inválidos ou ausentes deixam o respectivo modo desligado. Nenhuma imagem de firmware ou banco proprietário acompanha esta distribuição.
 
@@ -78,7 +82,7 @@ No grupo TRACKING → PLAY → EUCLID → ROM, abra a subaba ROM. Os dois interr
 
 O teste de referência usa GOLDWALL, nota MIDI 36, velocidade 95, corte 120, FM, pressão, acompanhamento de teclado e ENV 1 do VCF zerados. Em ressonâncias 0 e 48, a queda medida passou de 6,78 para 0,01 dB RMS com RES COMP. No valor 63 houve aumento de 0,32 dB. Não há comparação calibrada com o instrumento físico.
 
-O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com dados sintéticos. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta cinco textos abaixo de 22 px e 22 controles menores que 48 × 48 px. Mantivemos as dimensões do kit. Confira leitura, toque e encoder no teclado físico.
+O teste com OS111.bin produziu silêncio nos três primeiros segundos e som após a nota MIDI. A ROM de timbres foi testada com a imagem 1C fornecida localmente. Os testes de navegação usam volumes simulados e eventos de parâmetros. O SDK aponta dez textos abaixo de 22 px e 33 controles menores que 48 × 48 px. Confira leitura, toque e encoder no teclado físico.
 
 ## Compilação a partir da raiz do código
 

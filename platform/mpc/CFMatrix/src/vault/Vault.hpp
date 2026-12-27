@@ -1,4 +1,5 @@
 #pragma once
+#include "../banks.h"
 // Synth Patch Vault | C++17. Uma instância por instrumento, na thread de controle.
 #include <algorithm>
 #include <cctype>
@@ -54,42 +55,41 @@ inline bool natural(const std::string& a, const std::string& b) {
 // Executar fora do áudio. Uma falha de leitura é comunicada por filesystem_error.
 inline fs::path dataRoot(const fs::path& plugin){
     if(plugin.empty())return {};
-    auto folder=fs::absolute(plugin);
-    if(fs::is_directory(fs::symlink_status(folder/"DATA")))return folder/"DATA";
-    for(const auto& item:fs::directory_iterator(folder,fs::directory_options::skip_permission_denied))
-        if(normalize(item.path().filename().string())=="DATA"&&fs::is_directory(item.symlink_status()))return item.path();
-    return folder/"DATA";
+    auto data=banks::child(plugin.string(),"DATA");
+    return data.empty()?plugin/"DATA":fs::path(data);
 }
+// Use the same POSIX volume reader as the ROM loader. Ignore individual
+// inaccessible entries instead of discarding the entire catalog on error.
 inline Catalog scan(const fs::path& pluginDir,
                     const std::vector<std::string>& formats={"syx","mid"}) {
-    const auto root=dataRoot(pluginDir);
-    std::set<std::string> allowed;
-    for (const auto& f : formats) if (!normalize(f).empty()) allowed.insert(normalize(f));
+    auto root=dataRoot(pluginDir);
     Catalog result;
-    if (!fs::is_directory(fs::symlink_status(root))) return result;
+    if(root.empty())return result;
+    std::set<std::string> allowed;
+    for(auto& ext:formats)allowed.insert(normalize(ext));
     Bank loose{"DATA",{}};
-    for (const auto& item : fs::directory_iterator(root)) {
-        const auto status=item.symlink_status();
-        const bool direct=fs::is_regular_file(status);
-        if (!direct && !fs::is_directory(status)) continue;
-        Bank group{item.path().filename().u8string(),{}};
-        if(group.name.front()=='.'||normalize(group.name)=="ROMS")continue;
-        auto add=[&](const fs::path& file) {
-            auto ext=normalize(file.extension().u8string());
-            if (!allowed.count(ext)) return;
-            auto display=direct ? file.filename() : file.lexically_relative(item.path());
-            display.replace_extension();
-            auto& files=direct ? loose.files : group.files;
-            files.push_back({file,display.generic_u8string(),ext});
-        };
-        if (direct) {
-            add(item.path());
-        } else {
-            for (const auto& entry : fs::recursive_directory_iterator(item.path(),fs::directory_options::skip_permission_denied))
-                if (entry.path().filename().string().front()!='.' && fs::is_regular_file(entry.symlink_status())) add(entry.path());
+    auto visit=[&](auto& self,Bank& bank,const std::string& dir,const std::string& prefix,int depth)->void{
+        for(auto& path:banks::entries(dir)){
+            struct stat st{};
+            if(lstat(path.c_str(),&st))continue;
+            auto name=banks::base(path);
+            if(S_ISDIR(st.st_mode)){
+                if(depth>=24)continue;
+                if(!depth){
+                    if(normalize(name)=="ROMS")continue;
+                    Bank group{name,{}};
+                    self(self,group,path,"",1);
+                    result.push_back(std::move(group));
+                }else self(self,bank,path,prefix+name+"/",depth+1);
+            }else if(S_ISREG(st.st_mode)){
+                auto dot=name.rfind('.');
+                if(dot==std::string::npos)continue;
+                auto ext=normalize(name.substr(dot+1));
+                if(allowed.count(ext))bank.files.push_back({path,prefix+name.substr(0,dot),ext});
+            }
         }
-        if (!direct) result.push_back(std::move(group));
-    }
+    };
+    visit(visit,loose,root.string(),"",0);
     if (!loose.files.empty()) result.push_back(std::move(loose));
     for (auto& b : result)
         std::sort(b.files.begin(),b.files.end(),[](const File& a,const File& b){

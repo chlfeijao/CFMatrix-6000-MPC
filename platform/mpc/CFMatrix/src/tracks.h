@@ -6,6 +6,7 @@ struct Part {
     mx_synth_t engine{};
     Voice voice{};
     uint8_t knobs[11]={2,50,80,0,0,0,3,0,0,60,0};
+    int volume=100;
     int preset=100,n=0,next=0;
     mpc::MidiEvent events[1024];
     bool awake=false,mute=false,solo=false,external=false;
@@ -84,7 +85,7 @@ void showTrack(){
 }
 void packSong(){
     auto& b=browser.song;b.clear();
-    b.insert(b.end(),{'C','F','S',2,uint8_t(getInt(498)),uint8_t(focusTrack),uint8_t(getInt(503)),uint8_t(getInt(504))});
+    b.insert(b.end(),{'C','F','S',3,uint8_t(getInt(498)),uint8_t(focusTrack),uint8_t(getInt(503)),uint8_t(getInt(504))});
     for(int i=0;i<16;i++){
         auto& p=parts[i];
         b.push_back(p.preset);
@@ -93,10 +94,11 @@ void packSong(){
         p.seq.save(b);
     }
     for(int i=0;i<16;i++)b.push_back(parts[i].mute|(parts[i].solo<<1)|(parts[i].external<<2));
+    for(int i=0;i<16;i++)b.push_back(parts[i].volume);
 }
 bool unpackSong(){
     auto& b=browser.song;
-    if(b.size()<8||memcmp(b.data(),"CFS",3)||(b[3]!=1&&b[3]!=2)||!b[4]||b[4]>16||b[5]>=b[4])return false;
+    if(b.size()<8||memcmp(b.data(),"CFS",3)||(b[3]<1||b[3]>3)||!b[4]||b[4]>16||b[5]>=b[4])return false;
     size_t off[16],k=8;
     for(auto& o:off){
         o=k;
@@ -104,20 +106,31 @@ bool unpackSong(){
         for(int j=0;j<11;j++)if(b[k+135+j]<param(505+j).min||b[k+135+j]>param(505+j).max)return false;
         k+=151+14*b[k+150];
     }
-    if(k+(b[3]==2?16:0)!=b.size())return false;
+    if(k+(b[3]-1)*16!=b.size())return false;
     for(int i=0;i<16;i++){
         auto& p=parts[i];auto d=b.data()+off[i];
-        int flags=b[3]==2?b[k+i]:(*d==100?4:0);
+        int flags=b[3]>=2?b[k+i]:(*d==100?4:0);
         p.mute=flags&1;p.solo=flags&2;p.external=flags&4;
+        p.volume=b[3]==3?std::min(100,int(b[k+16+i])):100;
+        if(i<capacity){put(536+3*i,p.volume);put(537+3*i,p.mute);put(538+3*i,p.solo);}
         p.preset=*d;memcpy(p.voice.data(),d+1,134);memcpy(p.knobs,d+135,11);
         p.silence();p.seq.load(d+146,b.size()-off[i]-146);
     }
-    put(498,b[4]);focusTrack=b[5];put(502,0);put(503,b[6]);put(504,b[7]);showTrack();
+    put(498,std::min(int(b[4]),capacity));focusTrack=std::min(int(b[5]),capacity-1);put(502,0);put(503,b[6]);put(504,b[7]);showTrack();
     return true;
 }
 void arrange(){
     captureEditor();
-    parts[focusTrack].mute=getBool(530);parts[focusTrack].solo=getBool(531);
+    for(int i=0;i<capacity;i++){
+        auto& p=parts[i];int id=536+i*3;
+        p.volume=getInt(id);
+        if(i==focusTrack){
+            if(getBool(530)!=p.mute)put(id+1,getBool(530));
+            if(getBool(531)!=p.solo)put(id+2,getBool(531));
+        }
+        p.mute=getBool(id+1);p.solo=getBool(id+2);
+        if(i==focusTrack){put(530,p.mute);put(531,p.solo);}
+    }
     for(int j=0;j<11;j++)parts[focusTrack].knobs[j]=getInt(505+j);
     for(int j=0;j<6;j++){
         bool v=getBool(524+j);
@@ -199,6 +212,6 @@ void mixParts(){
         e.body=synth.body;e.drive=synth.drive;e.res_comp=synth.res_comp;
         float tmp[32];mx_synth_render(&e,tmp,32);
         if(p.mute||(solo&&!p.solo))continue;
-        for(int j=0;j<32;j++)block[j]+=tmp[j]/std::sqrt(float(live));
+        for(int j=0;j<32;j++)block[j]+=tmp[j]*(p.volume*.01f)/std::sqrt(float(live));
     }
 }

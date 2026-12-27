@@ -1,10 +1,10 @@
 # CFMatrix 6000 Heritage para Akai MPC
 
-**Pré-lançamento v1.0.3 · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
+**Pré-lançamento v1.0.4 · Synth Patch Vault · MPC Key 61 · MPC OS 3.11**
 
 Sintetizador de seis vozes inspirado nos Oberheim Matrix-6, Matrix-6R e Matrix-1000. A versão para MPC adapta o **Matrix 6000 de Frederico Conte (Conte Audio Lab)** e integra os efeitos do **InfeKt-FM1 de J0KERPACK**. Funciona com 100 timbres incluídos, sem exigir ROM externa.
 
-[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v1.0.3/CFMatrix-1.0.3-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v1.0.3) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
+[**Baixar o plugin para MPC**](https://raw.githubusercontent.com/chlfeijao/CFMatrix-6000-MPC/downloads-mpc-v1.0.4/CFMatrix-1.0.4-MPC.zip) · [Guia de instalação](platform/mpc/README.md) · [Todos os arquivos](https://github.com/chlfeijao/CFMatrix-6000-MPC/releases/tag/mpc-v1.0.4) · [Aviso legal / Legal disclaimer](AVISO-LEGAL.md)
 
 ![Tela inicial com seleção de timbres e controles do CFMatrix 6000](docs/CFMatrix-6000-MPC.png)
 
@@ -32,7 +32,11 @@ Os quatro pots em modo Screen seguem os marcadores A1–A4, B1–B4, C1–C4 e D
 
 MUTE silencia a pista atual. SOLO deixa tocar somente as pistas em solo. MUTE tem prioridade. As edições dos parâmetros do timbre geram cópias SYX em `DATA/USER` após cerca de 750 ms sem mudanças. Confira USER / SAVED na VAULT. O banco original é preservado. A pasta Roms permanece oculta. Para recuperar todas as pistas e os estados Mute e Solo, use SAVE e LOAD. A versão atual lê os arquivos CFS anteriores. Guarde uma cópia antes de gravar no formato novo.
 
-1. Ligue **SEQ**, selecione de 1 a 16 pistas em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
+A barra inferior oferece **MAIN**, **STEP SEQUENCER**, **BROWSER** e **FILTER**. Nos demais grupos, **RETURN** volta à página de origem e os Q-Links continuam associados ao grupo original. Após o sequenciador vêm os mixers 1–8 e 9–16 com volume, mute e solo. A VAULT encerra esse grupo. Na Gen 1 (ARM32, incluindo Key 61), as pistas 5–16 ficam indisponíveis. Na Gen 2 (ARM64), as 16 estão disponíveis.
+
+**PATCH ROM** na VAULT abre os bancos 2 a 9, com os programas 200–999 identificados pelo Matrix-1000 Patch Book. Extraia o BIN de 65.536 bytes do RAR para `DATA/Roms` na pasta do plugin. A imagem Presets 1C pode manter o nome original ou usar `PATCH.bin`. Crie uma nova instância após instalar a imagem. Selecione o banco à esquerda e o timbre à direita. **RECARREGAR** volta às pastas de bancos SYX e MID. A pasta Roms é reservada às imagens e não aparece como banco.
+
+1. Ligue **SEQ**, selecione de 1 a 4 pistas na Gen 1 ou de 1 a 16 na Gen 2 em **TRACKS** e escolha a pista em **TRACK**. Use as setas de PATCH para escolher um timbre ou abra **VAULT** e toque no arquivo. Mantenha SEQ ligado ao escolher o arquivo. VOICE fica no grupo de PLAY e EUCLID.
 2. Ligue **REC**. Solte todas as teclas para concluir cada nota ou acorde de até seis notas. Cada pista aceita até 128 passos. REST insere pausa, TIE prolonga e UNDO desfaz o último passo. C1, C#1 e D1 acionam essas funções na gravação. CLEAR limpa a pista atual.
 3. Desligue REC e toque a nota ROOT para disparar as pistas na altura gravada. Outras notas transpõem. HOLD mantém a execução. CRANK permite avançar manualmente com CRANK POS. CLOCK em MPC acompanha a grade com o transporte em execução. Arraste para escolher andamento próprio.
 4. Arraste o número de **SEQ FILE** para selecionar um dos 99 arquivos. **SAVE** substitui a sequência desse número em `DATA/Sequence-N.cfs`. **LOAD** recupera as pistas, timbres e ajustes. Use SAVE antes de fechar o projeto. Preserve os arquivos CFS junto com os bancos.
@@ -43,9 +47,9 @@ A reprodução usa um motor nativo de seis vozes por pista acionada, com efeitos
 
 ![VAULT com nomes ilustrativos](docs/CFMatrix-VAULT.png)
 
-As 22 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
+As 24 telas incluem gráficos de envelopes e tracking, matriz de dez modulações, arpejador, acordes e sequenciador euclidiano. Vintage ajusta as diferenças entre vozes. Body, Drive e Res Comp controlam graves, saturação e compensação de ressonância. Chorus, phaser, distorção, boost, EQ, delay, reverb e shimmer têm interruptores independentes.
 
-**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-1.0.3.txt) passaram com dois avisos de tamanho do SDK para textos e controles do kit. A operação no MPC Key 61 físico ainda precisa de confirmação.
+**Estado dos testes.** Compilado para ARM32 e ARM64. A validação do SDK e os [testes em computador](platform/mpc/TESTES-1.0.4.txt) passaram com dois avisos de tamanho do SDK para textos e controles do kit. A operação no MPC Key 61 físico ainda precisa de confirmação.
 
 ## Créditos e licenças
 
@@ -61,11 +65,11 @@ O plugin é distribuído sob [GNU GPL v3 somente](LICENSE). Consulte o [mapa de 
 
 ## English
 
-CFMatrix 6000 Heritage is a six-voice MPC instrument based on Frederico Conte's Matrix 6000 with eight effects from J0KERPACK's InfeKt-FM1. Back up your previous installation. Copy SYX or MIDI files into the plugin's DATA directory, one subfolder per bank. Select a bank and file in VAULT. Use − / + on the main panel for multi-program files. Favorites are saved in DATA/Favorites. Move optional ROMs into DATA/Roms inside the plugin. Step Sequencer records up to 16 independent parts. Save songs explicitly with SAVE. Hardware performance remains unverified.
+CFMatrix 6000 Heritage is a six-voice MPC instrument based on Frederico Conte's Matrix 6000 with eight effects from J0KERPACK's InfeKt-FM1. Back up your previous installation. Copy SYX or MIDI files into the plugin's DATA directory, one subfolder per bank. Select a bank and file in VAULT. Use − / + on the main panel for multi-program files. Favorites are saved in DATA/Favorites. Move optional ROMs into DATA/Roms inside the plugin. Step Sequencer records up to 4 independent parts on Gen 1 and 16 on Gen 2. Save songs explicitly with SAVE. Hardware performance remains unverified.
 
 ## Aviso legal e termo de responsabilidade — CFMatrix 6000 Heritage
 
-**Versão 1.0.3 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
+**Versão 1.0.4 para MPC** · [English below](#legal-disclaimer--end-user-responsibility--cfmatrix-6000-heritage)
 
 ### 1. Arquivos proprietários
 
@@ -87,7 +91,7 @@ O projeto reúne trabalhos originais e adaptações de código aberto. Cada auto
 
 ## Legal disclaimer & end-user responsibility — CFMatrix 6000 Heritage
 
-**Version 1.0.3 for MPC**
+**Version 1.0.4 for MPC**
 
 ### 1. Proprietary files
 
